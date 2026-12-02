@@ -50,9 +50,14 @@ code { background: var(--bg-light); padding: 0.1rem 0.4rem; border-radius: 4px; 
 footer { max-width: 860px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 4rem) 3rem; color: var(--text-dim); font-size: 0.78rem; }
 """
 
-NAV_ITEMS = [("index.html", "Index")] + [(h, t.split("—")[0].strip()) for _, h, t in FILES]
-NAV_ITEMS.insert(1, ("week3_carbon_inventory.html", "Week 3"))
-NAV_ITEMS.insert(3, ("week5_tracking_dashboard.html", "Week 5"))
+NAV_ITEMS = [
+    ("index.html", "Index"),
+    ("week2_data_quality_audit.html", "Week 2"),
+    ("week3_carbon_inventory.html", "Week 3"),
+    ("week4_materiality_and_roadmap.html", "Week 4"),
+    ("week5_tracking_dashboard.html", "Week 5"),
+    ("week6_disclosure_narrative.html", "Week 6"),
+]
 
 def build_nav(current):
     parts = []
