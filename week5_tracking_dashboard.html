@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability Progress Tracking Dashboard — Year 1 Review</title>
+    <style>
+        /* ============================================================
+           GLOBAL STYLES
+           Professional color palette consistent with Week 3 dashboard.
+           Muted blues, greens, grays. System fonts for compatibility.
+        ============================================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            /* Scope colors — consistent with Week 3 */
+            --scope1: #2D5F8A;
+            --scope2: #5B9BD5;
+            --scope3: #A8D08D;
+            --scope1-light: rgba(45, 95, 138, 0.15);
+            --scope2-light: rgba(91, 155, 213, 0.15);
+            --scope3-light: rgba(168, 208, 141, 0.15);
+
+            /* Status colors */
+            --on-track: #3A8A5C;
+            --at-risk: #D4952B;
+            --behind: #C0392B;
+            --on-track-bg: rgba(58, 138, 92, 0.10);
+            --at-risk-bg: rgba(212, 149, 43, 0.10);
+            --behind-bg: rgba(192, 57, 43, 0.10);
+
+            /* Neutral palette */
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+            --text-light: #666666;
+            --text-muted: #999999;
+            --border: #E0E0E0;
+            --border-light: #F0F0F0;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --radius: 8px;
+            --transition: 0.3s ease;
+
+            /* Chart palette for waterfall and initiatives */
+            --positive: #3A8A5C;
+            --negative: #C0392B;
+            --neutral: #5B9BD5;
+            --bar-alt: #E8A838;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================================
+           HEADER — matches Week 3
+        ============================================================ */
+        .header {
+            background: linear-gradient(135deg, #1a3a5c 0%, #2D5F8A 100%);
+            color: #fff;
+            padding: 32px 40px;
+            position: relative;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .header-left .subtitle {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-right label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+        }
+
+        .company-select {
+            font-family: inherit;
+            font-size: 15px;
+            padding: 10px 40px 10px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            min-width: 300px;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .company-select:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .company-select:focus {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .company-select option {
+            background: #2D5F8A;
+            color: #fff;
+        }
+
+        /* ============================================================
+           MAIN LAYOUT
+        ============================================================ */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 28px 40px 60px;
+        }
+
+        /* Company info bar — matches Week 3 */
+        .company-info-bar {
+            display: flex;
+            gap: 32px;
+            padding: 16px 24px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .company-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .company-info-item strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .company-info-item .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--scope2);
+            flex-shrink: 0;
+        }
+
+        /* ============================================================
+           SECTION TITLES
+        ============================================================ */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 32px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-title:first-of-type {
+            margin-top: 8px;
+        }
+
+        /* ============================================================
+           KPI CARDS
+        ============================================================ */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            transition: box-shadow var(--transition), transform var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-1px);
+        }
+
+        .kpi-card .kpi-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+        }
+
+        .kpi-card .kpi-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .kpi-card .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .kpi-card .kpi-unit {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .kpi-card .kpi-detail {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.on-track {
+            background: var(--on-track-bg);
+            color: var(--on-track);
+        }
+
+        .status-badge.at-risk {
+            background: var(--at-risk-bg);
+            color: var(--at-risk);
+        }
+
+        .status-badge.behind {
+            background: var(--behind-bg);
+            color: var(--behind);
+        }
+
+        /* ============================================================
+           CHART CARDS
+        ============================================================ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .chart-card h3 .chart-subtitle {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+           SVG CHART STYLES
+        ============================================================ */
+        .chart-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .chart-container svg {
+            width: 100%;
+            display: block;
+        }
+
+        /* Tooltip — matches Week 3 */
+        .chart-tooltip {
+            position: fixed;
+            background: rgba(30, 30, 30, 0.92);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            z-index: 1000;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .chart-tooltip.visible {
+            opacity: 1;
+        }
+
+        .chart-tooltip .tt-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 2px;
+        }
+
+        .chart-tooltip .tt-value {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* Legend */
+        .chart-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* Axis and bar labels */
+        .axis-label {
+            font-size: 12px;
+            fill: var(--text-light);
+        }
+
+        .axis-value {
+            font-size: 11px;
+            fill: var(--text-muted);
+        }
+
+        .bar-value-label {
+            font-size: 11px;
+            fill: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           DATA TABLES
+        ============================================================ */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 28px;
+            overflow-x: auto;
+        }
+
+        .table-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .table-card h3 .chart-subtitle {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table thead th {
+            background: var(--bg);
+            padding: 10px 16px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .data-table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .data-table .align-right {
+            text-align: right;
+        }
+
+        .data-table .align-center {
+            text-align: center;
+        }
+
+        .data-table .bold-row td {
+            font-weight: 700;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        /* Progress bar in table */
+        .progress-bar-container {
+            width: 100%;
+            max-width: 120px;
+            height: 8px;
+            background: var(--border-light);
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width var(--transition);
+        }
+
+        /* Scope badges — matches Week 3 */
+        .scope-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scope-badge.s1 { background: var(--scope1-light); color: var(--scope1); }
+        .scope-badge.s2 { background: var(--scope2-light); color: var(--scope2); }
+        .scope-badge.s3 { background: var(--scope3-light); color: #5a8a3d; }
+
+        /* ============================================================
+           VARIANCE ANALYSIS SECTION
+        ============================================================ */
+        .variance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .variance-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            border-left: 4px solid var(--border);
+        }
+
+        .variance-card.scope1-border { border-left-color: var(--scope1); }
+        .variance-card.scope2-border { border-left-color: var(--scope2); }
+        .variance-card.scope3-border { border-left-color: var(--scope3); }
+
+        .variance-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .variance-card .variance-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .variance-card .variance-detail {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .variance-card .root-causes {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .variance-card .root-causes h5 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .variance-card .root-causes ul {
+            list-style: none;
+            padding: 0;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .variance-card .root-causes li {
+            padding: 2px 0;
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .variance-card .root-causes li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        /* Corrective actions */
+        .corrective-actions {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+
+        .corrective-actions h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .corrective-actions h3 .chart-subtitle {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .action-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .action-list li {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 14px;
+            color: var(--text);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .action-list li:last-child {
+            border-bottom: none;
+        }
+
+        .action-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: var(--scope1);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* ============================================================
+           METHODOLOGY SECTION (COLLAPSIBLE) — matches Week 3
+        ============================================================ */
+        .methodology-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .methodology-toggle {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 20px 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            transition: background var(--transition);
+        }
+
+        .methodology-toggle:hover {
+            background: var(--bg);
+        }
+
+        .methodology-toggle .toggle-icon {
+            width: 24px;
+            height: 24px;
+            transition: transform var(--transition);
+            color: var(--text-muted);
+        }
+
+        .methodology-toggle.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .methodology-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .methodology-content.open {
+            max-height: 3000px;
+        }
+
+        .methodology-inner {
+            padding: 0 24px 24px;
+        }
+
+        .methodology-inner h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 20px 0 10px;
+            color: var(--text);
+        }
+
+        .methodology-inner p,
+        .methodology-inner li {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        .methodology-inner ul {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .methodology-inner table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin: 10px 0 16px;
+        }
+
+        .methodology-inner table th {
+            background: var(--bg);
+            padding: 8px 12px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .methodology-inner table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-light);
+        }
+
+        /* ============================================================
+           FOOTER — matches Week 3
+        ============================================================ */
+        .footer {
+            text-align: center;
+            padding: 20px 40px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+
+        /* ============================================================
+           PRINT STYLES
+        ============================================================ */
+        @media print {
+            body { background: #fff; }
+            .header { background: #2D5F8A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .company-select { border-color: rgba(255,255,255,0.5); }
+            .kpi-card, .chart-card, .table-card, .variance-card, .corrective-actions, .methodology-section {
+                box-shadow: none;
+                border: 1px solid var(--border);
+                break-inside: avoid;
+            }
+            .chart-card.full-width { break-inside: avoid; }
+            .main { padding: 16px 20px; }
+            .kpi-card:hover, .chart-card:hover { transform: none; box-shadow: none; }
+        }
+
+        /* ============================================================
+           RESPONSIVE
+        ============================================================ */
+        @media (max-width: 1100px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .variance-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 20px; }
+            .main { padding: 16px; }
+            .header-content { flex-direction: column; align-items: flex-start; }
+            .header-left h1 { font-size: 22px; }
+            .company-select { min-width: 100%; }
+            .kpi-row { grid-template-columns: 1fr 1fr; }
+            .company-info-bar { gap: 16px; }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-row { grid-template-columns: 1fr; }
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body><style>.topnav a{color:#6b6468 !important;text-decoration:none;}.topnav a:hover,.topnav a.current{color:#b87355 !important;}</style><div class="topnav" style="position:sticky;top:0;z-index:999;background:rgba(30,26,30,0.95);backdrop-filter:blur(10px);border-bottom:1px solid #2e2a2e;padding:1rem clamp(1.5rem,5vw,4rem);display:flex;gap:1.5rem;flex-wrap:wrap;font-size:0.78rem;letter-spacing:0.04em;text-transform:uppercase;font-family:sans-serif;"><a href="index.html" class="">Index</a>
+<a href="week3_carbon_inventory.html" class="">Week 3</a>
+<a href="week2_data_quality_audit.html" class="">Week 2</a>
+<a href="week5_tracking_dashboard.html" class="current">Week 5</a>
+<a href="week4_materiality_and_roadmap.html" class="">Week 4</a>
+<a href="week6_disclosure_narrative.html" class="">Week 6</a></div>
+
+<!-- ================================================================
+     TOOLTIP (shared across all charts)
+================================================================= -->
+<div class="chart-tooltip" id="tooltip"></div>
+
+<!-- ================================================================
+     HEADER
+================================================================= -->
+<header class="header">
+    <div class="header-content">
+        <div class="header-left">
+            <h1>Sustainability Progress Tracking &mdash; Year 1 Review</h1>
+            <div class="subtitle">FY2025 Baseline &rarr; FY2026 (Year 1) &middot; SBTi-Aligned Reduction Pathway &middot; Variance Analysis</div>
+        </div>
+        <div class="header-right">
+            <label for="companySelector">Company</label>
+            <select id="companySelector" class="company-select">
+                <option value="0">Great Lakes Casegoods Inc.</option>
+                <option value="1">Southern Provisions Distribution Co.</option>
+                <option value="2">Summit Ridge Development Group</option>
+                <option value="3">Evergreen Home &amp; Lifestyle Co.</option>
+                <option value="4">Meridian Strategy Partners</option>
+            </select>
+        </div>
+    </div>
+</header>
+
+<!-- ================================================================
+     MAIN CONTENT
+================================================================= -->
+<main class="main">
+
+    <!-- Company info bar -->
+    <div class="company-info-bar" id="companyInfoBar"></div>
+
+    <!-- KPI Summary Cards -->
+    <div class="kpi-row" id="kpiRow"></div>
+
+    <!-- ============================================================
+         PROGRESS TRACKING CHARTS
+    ============================================================ -->
+    <h2 class="section-title">Progress Tracking</h2>
+
+    <div class="charts-grid">
+        <!-- Emissions Trajectory Chart -->
+        <div class="chart-card full-width">
+            <h3>Emissions Reduction Trajectory
+                <span class="chart-subtitle">Baseline (FY2025) through target year (FY2030), with Year 1 actual vs. planned pathway</span>
+            </h3>
+            <div class="chart-container" id="trajectoryChartContainer"></div>
+            <div class="chart-legend">
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope1)"></div>Target Pathway (Scope 1+2)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope3)"></div>Target Pathway (Scope 3)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--bar-alt)"></div>Actual (Year 1)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--border);border:1px dashed var(--text-muted)"></div>Projected (linear)</div>
+            </div>
+        </div>
+
+        <!-- Scope Breakdown Progress -->
+        <div class="chart-card">
+            <h3>Scope Breakdown Progress
+                <span class="chart-subtitle">Baseline vs. Year 1 actual vs. Year 1 target by scope</span>
+            </h3>
+            <div class="chart-container" id="scopeProgressChartContainer"></div>
+            <div class="chart-legend">
+                <div class="legend-item"><div class="legend-swatch" style="background:#CBD5E1"></div>Baseline (FY2025)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--bar-alt)"></div>Actual (Year 1)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope1);opacity:0.6"></div>Year 1 Target</div>
+            </div>
+        </div>
+
+        <!-- Variance Waterfall Chart -->
+        <div class="chart-card">
+            <h3>Variance Waterfall
+                <span class="chart-subtitle">Factors contributing to actual vs. target performance (tCO2e)</span>
+            </h3>
+            <div class="chart-container" id="waterfallChartContainer"></div>
+        </div>
+    </div>
+
+    <!-- Initiative Progress Tracker -->
+    <div class="table-card">
+        <h3 id="initiativeTitle">Key Reduction Initiatives
+            <span class="chart-subtitle">Initiative-level progress tracking with estimated annual impact</span>
+        </h3>
+        <table class="data-table" id="initiativeTable">
+            <thead>
+                <tr>
+                    <th style="width:25%">Initiative</th>
+                    <th style="width:10%">Scope</th>
+                    <th style="width:18%">Progress</th>
+                    <th style="width:10%" class="align-center">% Complete</th>
+                    <th style="width:10%" class="align-center">Status</th>
+                    <th style="width:14%" class="align-right">Est. Impact (tCO2e/yr)</th>
+                    <th style="width:13%" class="align-right">Year 1 Realized</th>
+                </tr>
+            </thead>
+            <tbody id="initiativeTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================
+         VARIANCE ANALYSIS SECTION
+    ============================================================ -->
+    <h2 class="section-title">Variance Analysis</h2>
+
+    <!-- Variance by Scope -->
+    <div class="variance-grid" id="varianceGrid"></div>
+
+    <!-- Corrective Actions -->
+    <div class="corrective-actions" id="correctiveActions">
+        <h3>Corrective Action Recommendations
+            <span class="chart-subtitle">Prioritized actions to close the gap between actual and target performance</span>
+        </h3>
+        <ol class="action-list" id="actionList"></ol>
+    </div>
+
+    <!-- ============================================================
+         CROSS-COMPANY COMPARISON
+    ============================================================ -->
+    <h2 class="section-title">Cross-Company Comparison</h2>
+
+    <div class="charts-grid">
+        <!-- All companies progress chart -->
+        <div class="chart-card full-width">
+            <h3>Reduction Progress vs. Target &mdash; All Companies
+                <span class="chart-subtitle">Year 1 actual total emissions reduction (%) against SBTi-aligned annual target</span>
+            </h3>
+            <div class="chart-container" id="comparisonChartContainer"></div>
+            <div class="chart-legend">
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope1)"></div>Actual Reduction (%)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--border);border:1px dashed var(--text-muted)"></div>Year 1 Target (%)</div>
+            </div>
+        </div>
+
+        <!-- Emissions Intensity Comparison -->
+        <div class="chart-card full-width">
+            <h3>Emissions Intensity Comparison
+                <span class="chart-subtitle">All companies &mdash; tCO2e per $M revenue (FY2026 Year 1 actual)</span>
+            </h3>
+            <div class="chart-container" id="intensityChartContainer"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         METHODOLOGY / NOTES (COLLAPSIBLE)
+    ============================================================ -->
+    <div class="methodology-section">
+        <button class="methodology-toggle" id="methodologyToggle" onclick="toggleMethodology()">
+            Methodology, Data Sources &amp; Assumptions
+            <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="methodology-content" id="methodologyContent">
+            <div class="methodology-inner">
+
+                <h4>Reporting Period</h4>
+                <p>Baseline: FY2025 (January 1 &ndash; December 31, 2025). Year 1 tracking period: FY2026 (January 1 &ndash; December 31, 2026). This dashboard reports simulated Year 1 data for portfolio tracking purposes. Target year: FY2030 (Year 5).</p>
+
+                <h4>Target-Setting Methodology</h4>
+                <p>Scope 1+2 reduction targets are aligned with the Science Based Targets initiative (SBTi) near-term criteria, requiring a minimum 4.2% annual linear reduction (consistent with well-below 2&deg;C pathways). Where company-specific published targets exceed SBTi minimums, the more ambitious company target is used. Scope 3 targets follow SBTi guidance for value chain emissions, applying each company's stated Scope 3 commitment or a minimum 2.5% annual reduction in emissions intensity (per $M revenue) where no company target exists.</p>
+
+                <h4>Year 1 Target Calculation</h4>
+                <table>
+                    <thead>
+                        <tr><th>Scope</th><th>Method</th><th>Annual Rate</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Scope 1+2</td><td>Absolute reduction (linear pathway from baseline to Year 5 target)</td><td>4.2%&ndash;10% per year depending on company target</td></tr>
+                        <tr><td>Scope 3</td><td>Intensity reduction (tCO2e per $M revenue) or absolute reduction</td><td>2.5%&ndash;6% per year depending on company target</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Data Sources</h4>
+                <ul>
+                    <li><strong>Baseline emissions (FY2025):</strong> Drawn from GHG inventory data files for each company, prepared per GHG Protocol Corporate Standard.</li>
+                    <li><strong>Year 1 actuals (FY2026):</strong> Simulated tracking data reflecting partial implementation of reduction initiatives, operational changes, and external factors. Actuals are modeled to represent realistic Year 1 outcomes.</li>
+                    <li><strong>Initiative impacts:</strong> Estimated annual emissions reductions based on engineering estimates, vendor specifications, and published case studies. Sources include EPA ENERGY STAR, DOE Better Buildings, SBTi sector guidance, and company-specific project documentation.</li>
+                    <li><strong>Emission factors:</strong> EPA eGRID 2022 (grid electricity), EPA GHG Emission Factors Hub 2024 (fuels), DEFRA 2024 (travel), USEEIO v2.0 (spend-based Scope 3). Same factors as FY2025 baseline.</li>
+                </ul>
+
+                <h4>Variance Categories</h4>
+                <table>
+                    <thead>
+                        <tr><th>Category</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Initiative Delays</td><td>Reduction initiatives not completed on schedule; partial or no impact realized in Year 1</td></tr>
+                        <tr><td>Operational Changes</td><td>Changes in production volume, facility usage, fleet utilization, or headcount affecting emissions</td></tr>
+                        <tr><td>Weather / External</td><td>Heating/cooling demand variations, grid emission factor changes, or other external factors</td></tr>
+                        <tr><td>Production Volume</td><td>Revenue or output changes that affect absolute emissions independently of efficiency improvements</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Limitations</h4>
+                <ul>
+                    <li>Year 1 actuals are simulated projections; actual tracking would use measured data from utility bills, fleet systems, and supplier reports.</li>
+                    <li>Scope 3 Year 1 data retains high uncertainty inherent to spend-based (EEIO) methodology for Category 1.</li>
+                    <li>Initiative impacts are estimated, not verified; actual reductions may differ based on implementation quality and operating conditions.</li>
+                    <li>Grid emission factors held constant from baseline year; in practice, grid decarbonization may provide additional reductions.</li>
+                    <li>Revenue growth projections assume 2&ndash;5% annual growth depending on industry; actual growth will affect intensity-based targets.</li>
+                </ul>
+
+                <h4>Assurance Status</h4>
+                <p>This tracking dashboard has not been independently assured. Year 1 data should be subject to internal verification prior to external disclosure. Third-party limited assurance to ISAE 3410 is recommended for annual progress reports submitted to SBTi, CDP, or regulatory bodies.</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Footer -->
+<div class="footer">
+    Prepared February 2026 &middot; Year 1 Progress Review (FY2025 Baseline &rarr; FY2026 Tracking) &middot; SBTi-Aligned Reduction Targets &middot; Not independently assured
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT — DATA + RENDERING
+================================================================= -->
+<script>
+/* ============================================================
+   COMPANY DATA
+   Baseline data from FY2025 client data files.
+   Year 1 (FY2026) actuals are simulated tracking data.
+   Targets are SBTi-aligned (4.2% annual Scope 1+2 minimum,
+   company-specific where published).
+   Units: tCO2e unless otherwise noted.
+============================================================ */
+
+var COMPANIES = [
+    /* 0. Great Lakes Casegoods — Manufacturing
+       Published target: 25% S1+2 by 2030 (2021 base) => ~5% annual
+       Status: Slightly behind — LED retrofit delayed */
+    {
+        name: "Great Lakes Casegoods Inc.",
+        shortName: "Great Lakes Casegoods",
+        industry: "Manufacturing (Furniture & Packaging)",
+        location: "Grand Rapids, MI",
+        revenue: { baseline: 340, current: 351 },
+        employees: 1200,
+        baseline: { s1: 4626, s2: 5663, s3: 26320 },
+        target12AnnualPct: 5.0,
+        target3AnnualPct: 2.5,
+        actual: { s1: 4480, s2: 5580, s3: 25950 },
+        initiatives: [
+            { name: "LED lighting retrofit — Plant 2", scope: "S2", pctComplete: 35, status: "delayed", estImpact: 180, yr1Realized: 40, note: "Supply chain delays on fixtures; completion pushed to Q2 FY2027" },
+            { name: "Compressed air optimization — Plant 1", scope: "S2", pctComplete: 100, status: "completed", estImpact: 95, yr1Realized: 95, note: "Leak detection and repair completed Q1; 8% energy savings confirmed" },
+            { name: "Fleet route optimization (logistics)", scope: "S1", pctComplete: 80, status: "on-track", estImpact: 120, yr1Realized: 85, note: "New routing software deployed; training ongoing for remaining routes" },
+            { name: "Boiler efficiency upgrade — Plant 1", scope: "S1", pctComplete: 60, status: "on-track", estImpact: 140, yr1Realized: 55, note: "New condensing boilers installed; commissioning in progress" },
+            { name: "On-site solar feasibility study", scope: "S2", pctComplete: 100, status: "completed", estImpact: 0, yr1Realized: 0, note: "Study complete; 1.2 MW system proposed. Procurement begins FY2027" },
+            { name: "Supplier engagement — EPD collection", scope: "S3", pctComplete: 45, status: "on-track", estImpact: 0, yr1Realized: 0, note: "8 of 12 target suppliers contacted; 4 EPDs received to date" },
+            { name: "ISO 14001 expansion — Plant 2", scope: "S1", pctComplete: 70, status: "on-track", estImpact: 60, yr1Realized: 20, note: "Audit readiness review scheduled Q1 FY2027; waste segregation improved" },
+            { name: "Employee commute incentive program", scope: "S3", pctComplete: 50, status: "at-risk", estImpact: 85, yr1Realized: 25, note: "Carpool matching launched; transit subsidy delayed by budget review" }
+        ],
+        waterfallFactors: [
+            { label: "Compressed air fix", value: -95 },
+            { label: "Fleet routing", value: -85 },
+            { label: "Boiler upgrade (partial)", value: -55 },
+            { label: "LED delay", value: 140 },
+            { label: "Production volume +3%", value: 98 },
+            { label: "Cold winter (heating)", value: 42 }
+        ],
+        varianceByScope: {
+            s1: { target: 4395, actual: 4480, rootCauses: ["Boiler upgrade only 60% complete; full commissioning pending", "Production increase (+3%) drove higher fleet fuel consumption", "Colder-than-average winter increased natural gas for space heating"] },
+            s2: { target: 5380, actual: 5580, rootCauses: ["LED retrofit at Plant 2 delayed from Q3 to Q2 FY2027", "Compressed air savings offset partially by increased production hours", "No renewable energy procurement yet (solar feasibility phase)"] },
+            s3: { target: 25662, actual: 25950, rootCauses: ["Spend-based Scope 3 methodology limits precision of tracking", "Employee commute program partially implemented (transit subsidy delayed)", "Supplier engagement ongoing but no material data quality improvement yet"] }
+        },
+        correctiveActions: [
+            "Expedite LED lighting retrofit at Plant 2: Secure alternative fixture supplier by Q1 FY2027 to recover 4-month delay. Estimated recovery: 140 tCO2e/year.",
+            "Advance solar PPA procurement: Issue RFP for 1.2 MW on-site solar by March 2027. Estimated Scope 2 reduction: 500+ tCO2e/year upon commissioning.",
+            "Complete boiler commissioning: Prioritize testing and optimization of condensing boilers at Plant 1 by end of Q1 FY2027. Remaining 85 tCO2e reduction at stake.",
+            "Reinstate transit subsidy budget: Escalate to VP Operations for FY2027 budget approval. Estimated Scope 3 commuting reduction: 60 tCO2e/year.",
+            "Expand Scope 3 data quality: Target 8 supplier EPDs by end FY2027 to transition from spend-based to activity-based methodology for Category 1."
+        ]
+    },
+
+    /* 1. Southern Provisions — Food & Beverage
+       Published: 30% S1+2 by 2030 (2020 base) => ~6% annual
+       Status: At risk — fleet electrification delayed */
+    {
+        name: "Southern Provisions Distribution Co.",
+        shortName: "Southern Provisions",
+        industry: "Food & Beverage (Distribution)",
+        location: "Atlanta, GA",
+        revenue: { baseline: 1200, current: 1248 },
+        employees: 850,
+        baseline: { s1: 22692, s2: 11506, s3: 164780 },
+        target12AnnualPct: 6.0,
+        target3AnnualPct: 3.0,
+        actual: { s1: 22100, s2: 11050, s3: 162500 },
+        initiatives: [
+            { name: "Electric truck pilot (12 units)", scope: "S1", pctComplete: 25, status: "delayed", estImpact: 380, yr1Realized: 0, note: "Delivery delayed to Q3 FY2027; charging infrastructure 50% installed" },
+            { name: "Natural refrigerant conversion (DC2)", scope: "S1", pctComplete: 40, status: "at-risk", estImpact: 420, yr1Realized: 85, note: "R-448A conversion at DC2 started; 2 of 6 systems converted" },
+            { name: "LED lighting optimization (all DCs)", scope: "S2", pctComplete: 100, status: "completed", estImpact: 310, yr1Realized: 310, note: "Controls upgrade completed; demand response participation activated" },
+            { name: "SmartWay route optimization", scope: "S1", pctComplete: 85, status: "on-track", estImpact: 520, yr1Realized: 380, note: "New routing deployed on 80% of routes; 6% fuel efficiency gain" },
+            { name: "Food waste reduction (Phase 2)", scope: "S3", pctComplete: 75, status: "on-track", estImpact: 180, yr1Realized: 110, note: "Spoilage rate at 1.5% (down from 1.8%); AI demand forecasting in pilot" },
+            { name: "Supplier engagement program", scope: "S3", pctComplete: 30, status: "at-risk", estImpact: 0, yr1Realized: 0, note: "CDP Supply Chain questionnaires sent to top 20 suppliers; 6 responded" },
+            { name: "TRU diesel idle-reduction", scope: "S1", pctComplete: 90, status: "on-track", estImpact: 240, yr1Realized: 195, note: "Electric standby units installed on 200 of 245 TRUs; remaining in progress" },
+            { name: "Cold storage door management", scope: "S2", pctComplete: 65, status: "on-track", estImpact: 150, yr1Realized: 65, note: "High-speed doors installed at DC1; DC2/DC3 scheduled for FY2027" }
+        ],
+        waterfallFactors: [
+            { label: "Route optimization", value: -380 },
+            { label: "LED/controls upgrade", value: -310 },
+            { label: "TRU idle-reduction", value: -195 },
+            { label: "EV truck delay", value: 380 },
+            { label: "Refrigerant partial", value: 335 },
+            { label: "Revenue growth +4%", value: 240 },
+            { label: "Hot summer (cooling)", value: 180 }
+        ],
+        varianceByScope: {
+            s1: { target: 21330, actual: 22100, rootCauses: ["Electric truck delivery delayed 9+ months; zero impact in Year 1", "Only 2 of 6 DC2 refrigerant systems converted; remaining R-404A systems still leaking", "TRU idle-reduction performing well but fleet grew slightly with revenue increase"] },
+            s2: { target: 10816, actual: 11050, rootCauses: ["LED controls delivering savings but offset by hotter-than-average summer (+4% cooling load)", "Cold storage door upgrades only at DC1; DC2/DC3 still using standard doors", "Revenue growth increased warehouse throughput and associated electricity use"] },
+            s3: { target: 159836, actual: 162500, rootCauses: ["Supplier engagement program slow to gain traction; only 6 of 20 suppliers responding", "Revenue growth increased Category 1 spend (food procurement volume up 4%)", "Food waste reduction on track but absolute spend growth offsets intensity gains"] }
+        },
+        correctiveActions: [
+            "Escalate electric truck timeline: Engage directly with BrightDrop/Freightliner executive team to secure firm delivery date. Prepare interim CNG lease option to capture partial benefit in FY2027.",
+            "Accelerate DC2 refrigerant conversion: Prioritize remaining 4 cold storage systems for conversion to R-448A by Q2 FY2027. Each system conversion eliminates approximately 85 tCO2e/year.",
+            "Complete DC2/DC3 high-speed door installations: Schedule installations during planned maintenance windows in Q1 FY2027. Estimated 85 tCO2e/year additional reduction.",
+            "Strengthen supplier engagement: Transition from voluntary CDP questionnaire to contractual sustainability reporting requirements for top 10 suppliers by revenue.",
+            "Evaluate renewable energy procurement: Commission PPA feasibility study for DC1 Atlanta. Solar or wind PPA could reduce Scope 2 by 2,000+ tCO2e/year."
+        ]
+    },
+
+    /* 2. Summit Ridge — Construction
+       Published: 40% S1+2 by 2030 (2019 base) => ~8% annual
+       Status: On track — mass timber and electric equipment delivering */
+    {
+        name: "Summit Ridge Development Group",
+        shortName: "Summit Ridge",
+        industry: "Construction / Real Estate",
+        location: "Denver, CO",
+        revenue: { baseline: 420, current: 441 },
+        employees: 1500,
+        baseline: { s1: 5751, s2: 1112, s3: 82020 },
+        target12AnnualPct: 8.0,
+        target3AnnualPct: 6.0,
+        actual: { s1: 5280, s2: 1030, s3: 77500 },
+        initiatives: [
+            { name: "Mass timber adoption (3 new projects)", scope: "S3", pctComplete: 70, status: "on-track", estImpact: 3200, yr1Realized: 2100, note: "2 projects using CLT; 1 in design. ~18% lower embodied carbon vs. concrete frame" },
+            { name: "Fleet electrification (12 more Lightnings)", scope: "S1", pctComplete: 85, status: "on-track", estImpact: 160, yr1Realized: 120, note: "10 units delivered; 2 pending. Yard charging expanded to 8 stations" },
+            { name: "EPD collection — concrete/steel (80% target)", scope: "S3", pctComplete: 55, status: "on-track", estImpact: 0, yr1Realized: 0, note: "EPD coverage at 55% (up from 40%); driving mix design optimization" },
+            { name: "Low-carbon concrete specification", scope: "S3", pctComplete: 60, status: "on-track", estImpact: 1800, yr1Realized: 850, note: "SCM (fly ash, slag) substitution at 30% on 4 projects; targeting 40%" },
+            { name: "Diesel generator to grid tie acceleration", scope: "S1", pctComplete: 50, status: "on-track", estImpact: 280, yr1Realized: 130, note: "2 of 4 generator-only sites connected to grid ahead of schedule" },
+            { name: "Electric excavator pilot (2 units)", scope: "S1", pctComplete: 40, status: "at-risk", estImpact: 190, yr1Realized: 45, note: "1 unit operational; 2nd unit delayed. Battery challenges in cold weather" },
+            { name: "C&D waste diversion target (85%)", scope: "S3", pctComplete: 75, status: "on-track", estImpact: 120, yr1Realized: 75, note: "Diversion rate improved to 83% (from 80%); new gypsum recycler partnership" },
+            { name: "Whole-building LCA on all projects", scope: "S3", pctComplete: 80, status: "on-track", estImpact: 0, yr1Realized: 0, note: "8 of 11 active projects have completed LCA; standardized template adopted" }
+        ],
+        waterfallFactors: [
+            { label: "Mass timber adoption", value: -2100 },
+            { label: "Low-carbon concrete", value: -850 },
+            { label: "Fleet electrification", value: -120 },
+            { label: "Grid tie acceleration", value: -130 },
+            { label: "Excavator delay", value: 145 },
+            { label: "Revenue growth +5%", value: 310 },
+            { label: "Project mix (concrete)", value: 220 }
+        ],
+        varianceByScope: {
+            s1: { target: 5291, actual: 5280, rootCauses: ["Fleet electrification and grid tie-ins delivered on schedule", "Electric excavator partially offset by second unit delay", "Mild winter reduced propane heating demand at construction sites"] },
+            s2: { target: 1023, actual: 1030, rootCauses: ["Grid-connected sites increased slightly with revenue growth", "Equipment yard energy use up with expanded EV charging", "Essentially on target; negligible variance"] },
+            s3: { target: 77099, actual: 77500, rootCauses: ["Mass timber delivering significant reductions as planned", "Low-carbon concrete partially offset by project mix favoring concrete-frame buildings", "Revenue growth (+5%) increased absolute material procurement spend"] }
+        },
+        correctiveActions: [
+            "Secure second electric excavator delivery commitment: Negotiate penalty clause with manufacturer for delivery by Q1 FY2027. Maintain diesel backup plan for cold-weather sites.",
+            "Increase SCM substitution rate: Work with Rocky Mountain Ready Mix to achieve 40% SCM content as default specification on all new projects by Q2 FY2027.",
+            "Expand mass timber pipeline: Target 4 of next 8 project starts (50%) to use mass timber framing. Requires updated structural specifications and contractor pre-qualification.",
+            "Accelerate EPD collection to 80%: Set contractual requirement for product-specific EPDs from concrete and steel suppliers on all new bids after Q1 FY2027.",
+            "Commission grid renewable energy study: Evaluate community solar subscription or wind PPA for Denver corporate office and equipment yard."
+        ]
+    },
+
+    /* 3. Evergreen Home — Retail
+       Published: 50% S1+2 by 2030 (2021 base) => ~10% annual
+       Status: Ahead — solar + heat pumps outperforming */
+    {
+        name: "Evergreen Home & Lifestyle Co.",
+        shortName: "Evergreen Home",
+        industry: "Retail / Consumer Goods",
+        location: "Portland, OR",
+        revenue: { baseline: 280, current: 291 },
+        employees: 1100,
+        baseline: { s1: 989, s2: 1385, s3: 50760 },
+        target12AnnualPct: 10.0,
+        target3AnnualPct: 6.0,
+        actual: { s1: 870, s2: 1190, s3: 48200 },
+        initiatives: [
+            { name: "Rooftop solar expansion (6 more stores)", scope: "S2", pctComplete: 85, status: "on-track", estImpact: 160, yr1Realized: 130, note: "5 of 6 installations complete; generating ~480 MWh/year total (10 stores)" },
+            { name: "Heat pump conversion (gas stores)", scope: "S1", pctComplete: 60, status: "on-track", estImpact: 110, yr1Realized: 55, note: "4 of 11 gas-heated stores converted to electric heat pumps" },
+            { name: "Preferred materials strategy (60% target)", scope: "S3", pctComplete: 50, status: "on-track", estImpact: 1600, yr1Realized: 800, note: "Certified/recycled content at 42% (up from 35%); 8 suppliers transitioned" },
+            { name: "Packaging elimination Phase 2", scope: "S3", pctComplete: 90, status: "on-track", estImpact: 85, yr1Realized: 70, note: "Poly bags eliminated for 65% of products (up from 40%); paper mailers adopted" },
+            { name: "EV delivery van transition (4 units)", scope: "S1", pctComplete: 75, status: "on-track", estImpact: 65, yr1Realized: 40, note: "3 electric cargo vans deployed in Portland metro; 1 pending" },
+            { name: "Supplier Code assessment expansion", scope: "S3", pctComplete: 60, status: "on-track", estImpact: 0, yr1Realized: 0, note: "55% of Tier 1 suppliers assessed (up from 35%)" },
+            { name: "Product take-back program expansion", scope: "S3", pctComplete: 40, status: "at-risk", estImpact: 45, yr1Realized: 10, note: "Expanded to 5 stores (from 2); consumer participation lower than projected" },
+            { name: "Community solar subscription (DC)", scope: "S2", pctComplete: 30, status: "on-track", estImpact: 120, yr1Realized: 0, note: "Subscription agreement signed; credits begin Q2 FY2027" }
+        ],
+        waterfallFactors: [
+            { label: "Solar expansion", value: -130 },
+            { label: "Heat pump conversion", value: -55 },
+            { label: "Preferred materials", value: -800 },
+            { label: "EV van transition", value: -40 },
+            { label: "Packaging reduction", value: -70 },
+            { label: "Take-back lag", value: 35 },
+            { label: "Revenue growth +4%", value: 120 }
+        ],
+        varianceByScope: {
+            s1: { target: 890, actual: 870, rootCauses: ["Heat pump conversions reducing gas consumption ahead of schedule", "EV delivery vans performing well in mild Portland climate", "Refrigerant leakage lower than baseline year (favorable maintenance cycle)"] },
+            s2: { target: 1247, actual: 1190, rootCauses: ["Rooftop solar generating above projections due to favorable weather", "LED store standards reducing baseline electricity demand", "Oregon grid emission factor favorable compared to national average"] },
+            s3: { target: 47714, actual: 48200, rootCauses: ["Preferred materials strategy driving real reductions in product embodied carbon", "Revenue growth (+4%) increased absolute procurement spend", "Product take-back program underperforming due to low consumer engagement"] }
+        },
+        correctiveActions: [
+            "Complete 6th store solar installation: Finalize permitting by Q1 FY2027; contractor already selected. Adds ~80 MWh/year generation capacity.",
+            "Activate community solar subscription: Ensure credit allocation begins Q2 FY2027 as contracted. Expected 120 tCO2e/year Scope 2 reduction.",
+            "Accelerate heat pump conversions: Prioritize 3 highest-consumption gas stores for FY2027 conversion. Estimated 75 tCO2e/year additional Scope 1 reduction.",
+            "Redesign product take-back program: Conduct customer research to identify participation barriers. Consider incentive-based model (store credit) to increase engagement.",
+            "Increase preferred material targets: Advance timeline to achieve 50% certified/recycled content by end FY2027 (vs. original 2028 target)."
+        ]
+    },
+
+    /* 4. Meridian Strategy — Professional Services
+       Published: Carbon neutral S1+2 by 2028, 50% travel intensity by 2030
+       Status: Behind — travel rebound exceeding targets */
+    {
+        name: "Meridian Strategy Partners",
+        shortName: "Meridian Strategy",
+        industry: "Professional Services (Consulting)",
+        location: "Boston, MA",
+        revenue: { baseline: 185, current: 194 },
+        employees: 680,
+        baseline: { s1: 180, s2: 222, s3: 9267 },
+        target12AnnualPct: 8.0,
+        target3AnnualPct: 6.0,
+        actual: { s1: 172, s2: 210, s3: 9100 },
+        initiatives: [
+            { name: "Sustainable travel policy enforcement", scope: "S3", pctComplete: 70, status: "at-risk", estImpact: 420, yr1Realized: 180, note: "Rail mandate for <300mi trips; but overall travel volume up 8% with revenue" },
+            { name: "Video-first meeting culture", scope: "S3", pctComplete: 55, status: "at-risk", estImpact: 280, yr1Realized: 95, note: "Policy issued; compliance varies. Senior partners slow to adopt" },
+            { name: "Green office fit-out (Chicago)", scope: "S2", pctComplete: 100, status: "completed", estImpact: 12, yr1Realized: 12, note: "Chicago relocated to LEED Platinum; LED, ENERGY STAR, low-flow fixtures" },
+            { name: "Laptop lifecycle extension (3 to 4 years)", scope: "S3", pctComplete: 80, status: "on-track", estImpact: 35, yr1Realized: 22, note: "FY2026 refresh reduced from 227 to 170 units; battery replacement program" },
+            { name: "Renewable energy certificates (Boston)", scope: "S2", pctComplete: 45, status: "on-track", estImpact: 112, yr1Realized: 0, note: "REC procurement in progress; contract expected Q1 FY2027" },
+            { name: "Carbon offset program (S1+S2)", scope: "S1/S2", pctComplete: 30, status: "on-track", estImpact: 0, yr1Realized: 0, note: "Evaluating Gold Standard and Verra VCS credits for FY2027" },
+            { name: "Client site travel budget caps", scope: "S3", pctComplete: 40, status: "delayed", estImpact: 350, yr1Realized: 50, note: "Pilot in Financial Services practice only; firm-wide rollout delayed" },
+            { name: "Home office energy stipend (green)", scope: "S3", pctComplete: 90, status: "completed", estImpact: 15, yr1Realized: 12, note: "Energy-efficient equipment guidance distributed; $200 green stipend" }
+        ],
+        waterfallFactors: [
+            { label: "Travel policy (rail)", value: -180 },
+            { label: "Video-first meetings", value: -95 },
+            { label: "Green office (Chicago)", value: -12 },
+            { label: "Travel cap delay", value: 300 },
+            { label: "Revenue growth +5%", value: 185 },
+            { label: "New client travel", value: 120 }
+        ],
+        varianceByScope: {
+            s1: { target: 166, actual: 172, rootCauses: ["Natural gas heating allocation higher than forecast for Boston (colder Q1)", "Lease boundary treatment for NYC and Chicago gas remains estimated", "Small absolute variance (6 tCO2e); within measurement uncertainty"] },
+            s2: { target: 204, actual: 210, rootCauses: ["Chicago green office fit-out reducing consumption, but REC procurement not yet active", "NYC building allocation methodology may overstate consumption", "Boston server room load slightly increased with new analytics platform"] },
+            s3: { target: 8711, actual: 9100, rootCauses: ["Business travel volume grew 8% year-over-year despite rail shift policy", "Video-first meeting adoption uneven; senior partners resistant", "Travel budget caps piloted in one practice only; firm-wide rollout delayed 6 months"] }
+        },
+        correctiveActions: [
+            "Enforce travel budget caps firm-wide: CEO directive needed to mandate per-team travel budgets starting Q1 FY2027. Estimated additional reduction: 200-300 tCO2e/year.",
+            "Senior leadership travel accountability: Include travel emissions in partner performance reviews and compensation framework to close adoption gap.",
+            "Activate REC procurement: Finalize Green-e certified REC contract for Boston HQ by Q1 FY2027. Scope 2 reduction: ~112 tCO2e/year.",
+            "Expand rail mandate: Extend mandatory rail policy to Boston-DC corridor (currently Boston-NYC only). Estimated incremental reduction: 45 tCO2e/year.",
+            "Begin carbon offset procurement: Select Gold Standard or Verra VCS credits for residual Scope 1+2 by Q2 FY2027 to support carbon neutral FY2028 commitment."
+        ]
+    }
+];
+
+
+/* ============================================================
+   UTILITY FUNCTIONS
+============================================================ */
+
+function fmt(n) {
+    if (n === undefined || n === null) return "0";
+    return Math.round(n).toLocaleString("en-US");
+}
+
+function fmt1(n) {
+    return n.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function fmtSigned(n) {
+    return (n > 0 ? "+" : "") + fmt(n);
+}
+
+function fmtPct(n) {
+    return (n > 0 ? "+" : "") + n.toFixed(1) + "%";
+}
+
+function baselineTotal(c) { return c.baseline.s1 + c.baseline.s2 + c.baseline.s3; }
+function actualTotal(c) { return c.actual.s1 + c.actual.s2 + c.actual.s3; }
+
+function targetS12(c) {
+    return Math.round((c.baseline.s1 + c.baseline.s2) * (1 - c.target12AnnualPct / 100));
+}
+
+function targetS3(c) {
+    return Math.round(c.baseline.s3 * (1 - c.target3AnnualPct / 100));
+}
+
+function targetTotal(c) { return targetS12(c) + targetS3(c); }
+function actualS12(c) { return c.actual.s1 + c.actual.s2; }
+
+function overallStatus(c) {
+    var variance = actualTotal(c) - targetTotal(c);
+    var pctOff = (variance / targetTotal(c)) * 100;
+    if (pctOff <= 0) return "on-track";
+    if (pctOff <= 2.5) return "at-risk";
+    return "behind";
+}
+
+function statusLabel(s) {
+    if (s === "on-track" || s === "completed") return "On Track";
+    if (s === "at-risk") return "At Risk";
+    if (s === "behind" || s === "delayed") return "Behind";
+    return s;
+}
+
+function statusClass(s) {
+    if (s === "on-track" || s === "completed") return "on-track";
+    if (s === "at-risk") return "at-risk";
+    return "behind";
+}
+
+var COLORS = { scope1: "#2D5F8A", scope2: "#5B9BD5", scope3: "#A8D08D" };
+
+var tooltipEl = null;
+function showTooltip(e, label, value) {
+    if (!tooltipEl) tooltipEl = document.getElementById("tooltip");
+    tooltipEl.innerHTML = '<div class="tt-label">' + label + '</div><div class="tt-value">' + value + '</div>';
+    tooltipEl.classList.add("visible");
+    positionTooltip(e);
+}
+function positionTooltip(e) {
+    if (!tooltipEl) return;
+    var x = e.clientX + 14, y = e.clientY - 10;
+    if (x + tooltipEl.offsetWidth > window.innerWidth - 10) x = e.clientX - tooltipEl.offsetWidth - 14;
+    tooltipEl.style.left = x + "px";
+    tooltipEl.style.top = y + "px";
+}
+function hideTooltip() {
+    if (!tooltipEl) tooltipEl = document.getElementById("tooltip");
+    tooltipEl.classList.remove("visible");
+}
+
+
+/* ============================================================
+   RENDERING FUNCTIONS
+============================================================ */
+
+function renderInfoBar(c) {
+    var bar = document.getElementById("companyInfoBar");
+    var status = overallStatus(c);
+    bar.innerHTML =
+        '<div class="company-info-item"><div class="dot"></div><strong>' + c.name + '</strong></div>' +
+        '<div class="company-info-item">Industry: <strong>' + c.industry + '</strong></div>' +
+        '<div class="company-info-item">HQ: <strong>' + c.location + '</strong></div>' +
+        '<div class="company-info-item">Revenue (FY2026): <strong>$' + fmt(c.revenue.current) + 'M</strong></div>' +
+        '<div class="company-info-item">Overall: <span class="status-badge ' + statusClass(status) + '">' + statusLabel(status) + '</span></div>';
+    bar.classList.remove("animate-in"); void bar.offsetWidth; bar.classList.add("animate-in");
+}
+
+function renderKPIs(c) {
+    var bt = baselineTotal(c), at = actualTotal(c), tt = targetTotal(c);
+    var varianceAbs = at - tt, variancePct = (varianceAbs / tt) * 100;
+    var reductionAbs = bt - at, reductionPct = (reductionAbs / bt) * 100;
+    var status = overallStatus(c);
+    var cards = [
+        { label: "Current Total Emissions", value: fmt(at), unit: "tCO2e (Year 1)", detail: "Baseline: " + fmt(bt) + " tCO2e", accent: "#333" },
+        { label: "Year 1 Target", value: fmt(tt), unit: "tCO2e", detail: "S1+2: " + fmt(targetS12(c)) + " | S3: " + fmt(targetS3(c)), accent: COLORS.scope1 },
+        { label: "Variance (Actual vs Target)", value: fmtSigned(varianceAbs), unit: "tCO2e (" + fmtPct(variancePct) + ")", detail: varianceAbs <= 0 ? "Under target" : "Over target", accent: varianceAbs <= 0 ? "#3A8A5C" : "#C0392B" },
+        { label: "Year-over-Year Reduction", value: fmt(reductionAbs), unit: "tCO2e reduced (" + fmt1(reductionPct) + "%)", detail: '<span class="status-badge ' + statusClass(status) + '">' + statusLabel(status) + '</span>', accent: reductionPct > 0 ? "#3A8A5C" : "#C0392B" }
+    ];
+    var html = "";
+    for (var i = 0; i < cards.length; i++) {
+        html += '<div class="kpi-card animate-in" style="animation-delay:' + (i * 0.05) + 's">' +
+            '<div class="kpi-accent" style="background:' + cards[i].accent + '"></div>' +
+            '<div class="kpi-label">' + cards[i].label + '</div>' +
+            '<div class="kpi-value">' + cards[i].value + '</div>' +
+            '<div class="kpi-unit">' + cards[i].unit + '</div>' +
+            '<div class="kpi-detail">' + cards[i].detail + '</div></div>';
+    }
+    document.getElementById("kpiRow").innerHTML = html;
+}
+
+/* Emissions Trajectory Chart */
+function renderTrajectoryChart(c) {
+    var container = document.getElementById("trajectoryChartContainer");
+    var w = 900, h = 340, pad = { top: 30, right: 80, bottom: 50, left: 80 };
+    var chartW = w - pad.left - pad.right, chartH = h - pad.top - pad.bottom;
+    var base12 = c.baseline.s1 + c.baseline.s2, base3 = c.baseline.s3;
+    var target12Pts = [], target3Pts = [];
+    for (var i = 0; i <= 5; i++) {
+        target12Pts.push(Math.round(base12 * Math.pow(1 - c.target12AnnualPct / 100, i)));
+        target3Pts.push(Math.round(base3 * Math.pow(1 - c.target3AnnualPct / 100, i)));
+    }
+    var actual12 = c.actual.s1 + c.actual.s2, actual3 = c.actual.s3;
+    var proj12 = [base12, actual12], proj3 = [base3, actual3];
+    for (var i = 2; i <= 5; i++) {
+        proj12.push(Math.round(base12 + (actual12 - base12) * i));
+        proj3.push(Math.round(base3 + (actual3 - base3) * i));
+    }
+    var allVals = target12Pts.concat(target3Pts, [actual12, actual3]);
+    var maxY = Math.max.apply(null, allVals) * 1.1;
+    function xPos(yr) { return pad.left + (yr / 5) * chartW; }
+    function yPos(v) { return pad.top + chartH - (v / maxY) * chartH; }
+
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">';
+    for (var i = 0; i <= 5; i++) {
+        var gv = maxY * (i / 5); var gy = yPos(gv);
+        svg += '<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (w - pad.right) + '" y2="' + gy + '" stroke="#E8E8E8" stroke-width="1"/>';
+        svg += '<text x="' + (pad.left - 10) + '" y="' + (gy + 4) + '" text-anchor="end" class="axis-value">' + fmt(Math.round(gv)) + '</text>';
+    }
+    for (var i = 0; i <= 5; i++) {
+        var xx = xPos(i), lbl = i === 0 ? "FY2025" : "FY" + (2025 + i);
+        svg += '<text x="' + xx + '" y="' + (h - 10) + '" text-anchor="middle" class="axis-value">' + lbl + '</text>';
+        svg += '<line x1="' + xx + '" y1="' + pad.top + '" x2="' + xx + '" y2="' + (h - pad.bottom) + '" stroke="#F0F0F0" stroke-width="1"/>';
+    }
+    svg += '<text x="15" y="' + (pad.top + chartH / 2) + '" text-anchor="middle" transform="rotate(-90,15,' + (pad.top + chartH / 2) + ')" class="axis-label" style="font-size:11px">tCO2e</text>';
+
+    /* S1+2 target pathway */
+    var p12 = ""; for (var i = 0; i <= 5; i++) p12 += (i ? "L" : "M") + xPos(i) + "," + yPos(target12Pts[i]);
+    svg += '<path d="' + p12 + '" fill="none" stroke="' + COLORS.scope1 + '" stroke-width="2.5" stroke-linecap="round"/>';
+    for (var i = 0; i <= 5; i++) {
+        svg += '<circle cx="' + xPos(i) + '" cy="' + yPos(target12Pts[i]) + '" r="4" fill="' + COLORS.scope1 + '" stroke="#fff" stroke-width="2" style="cursor:pointer" onmouseenter="showTooltip(event,\'S1+2 Target (Yr' + i + ')\',\'' + fmt(target12Pts[i]) + ' tCO2e\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+    }
+    /* S3 target pathway */
+    var p3 = ""; for (var i = 0; i <= 5; i++) p3 += (i ? "L" : "M") + xPos(i) + "," + yPos(target3Pts[i]);
+    svg += '<path d="' + p3 + '" fill="none" stroke="' + COLORS.scope3 + '" stroke-width="2.5" stroke-linecap="round"/>';
+    for (var i = 0; i <= 5; i++) {
+        svg += '<circle cx="' + xPos(i) + '" cy="' + yPos(target3Pts[i]) + '" r="4" fill="' + COLORS.scope3 + '" stroke="#fff" stroke-width="2" style="cursor:pointer" onmouseenter="showTooltip(event,\'S3 Target (Yr' + i + ')\',\'' + fmt(target3Pts[i]) + ' tCO2e\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+    }
+    /* Projected dashed lines */
+    var pp12 = "", pp3 = "";
+    for (var i = 0; i <= 5; i++) {
+        pp12 += (i ? "L" : "M") + xPos(i) + "," + yPos(Math.max(proj12[i], 0));
+        pp3 += (i ? "L" : "M") + xPos(i) + "," + yPos(Math.max(proj3[i], 0));
+    }
+    svg += '<path d="' + pp12 + '" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="6,4"/>';
+    svg += '<path d="' + pp3 + '" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="6,4"/>';
+    /* Actual Year 1 markers */
+    svg += '<circle cx="' + xPos(1) + '" cy="' + yPos(actual12) + '" r="7" fill="#E8A838" stroke="#fff" stroke-width="2" style="cursor:pointer" onmouseenter="showTooltip(event,\'S1+2 Actual (Yr1)\',\'' + fmt(actual12) + ' tCO2e\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+    svg += '<circle cx="' + xPos(1) + '" cy="' + yPos(actual3) + '" r="7" fill="#E8A838" stroke="#fff" stroke-width="2" style="cursor:pointer" onmouseenter="showTooltip(event,\'S3 Actual (Yr1)\',\'' + fmt(actual3) + ' tCO2e\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+    svg += '<text x="' + (xPos(1) + 12) + '" y="' + (yPos(actual12) - 2) + '" class="bar-value-label" style="fill:#E8A838;font-size:12px">' + fmt(actual12) + '</text>';
+    svg += '<text x="' + (xPos(1) + 12) + '" y="' + (yPos(actual3) - 2) + '" class="bar-value-label" style="fill:#E8A838;font-size:12px">' + fmt(actual3) + '</text>';
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/* Scope Breakdown Progress — grouped bars */
+function renderScopeProgressChart(c) {
+    var container = document.getElementById("scopeProgressChartContainer");
+    var w = 500, h = 280, pad = { top: 20, right: 60, bottom: 50, left: 80 };
+    var chartW = w - pad.left - pad.right, chartH = h - pad.top - pad.bottom;
+    var scopes = [
+        { label: "Scope 1", baseline: c.baseline.s1, actual: c.actual.s1, target: c.varianceByScope.s1.target },
+        { label: "Scope 2", baseline: c.baseline.s2, actual: c.actual.s2, target: c.varianceByScope.s2.target },
+        { label: "Scope 3", baseline: c.baseline.s3, actual: c.actual.s3, target: c.varianceByScope.s3.target }
+    ];
+    var maxVal = 0;
+    for (var i = 0; i < scopes.length; i++) if (scopes[i].baseline > maxVal) maxVal = scopes[i].baseline;
+    maxVal *= 1.1;
+    var groupW = chartW / 3, barW = groupW * 0.22, barGap = groupW * 0.04;
+    function yPos(v) { return pad.top + chartH - (v / maxVal) * chartH; }
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">';
+    for (var g = 0; g <= 4; g++) {
+        var gv = maxVal * (g / 4), gy = yPos(gv);
+        svg += '<line x1="' + pad.left + '" y1="' + gy + '" x2="' + (w - pad.right) + '" y2="' + gy + '" stroke="#E8E8E8" stroke-width="1"/>';
+        svg += '<text x="' + (pad.left - 8) + '" y="' + (gy + 4) + '" text-anchor="end" class="axis-value">' + fmt(Math.round(gv)) + '</text>';
+    }
+    var colors = ["#CBD5E1", "#E8A838", "rgba(45,95,138,0.5)"];
+    for (var i = 0; i < scopes.length; i++) {
+        var gx = pad.left + i * groupW, cx = gx + groupW / 2;
+        var vals = [scopes[i].baseline, scopes[i].actual, scopes[i].target];
+        var labels = ["Baseline", "Actual", "Target"];
+        for (var j = 0; j < 3; j++) {
+            var bx = cx - 1.5 * barW - barGap + j * (barW + barGap);
+            var by = yPos(vals[j]), bh = (h - pad.bottom) - by;
+            svg += '<rect x="' + bx + '" y="' + by + '" width="' + barW + '" height="' + bh + '" rx="3" fill="' + colors[j] + '" style="cursor:pointer" onmouseenter="showTooltip(event,\'' + scopes[i].label + ' ' + labels[j] + '\',\'' + fmt(vals[j]) + ' tCO2e\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+            svg += '<text x="' + (bx + barW / 2) + '" y="' + (by - 5) + '" text-anchor="middle" class="axis-value" style="font-size:10px">' + fmt(vals[j]) + '</text>';
+        }
+        svg += '<text x="' + cx + '" y="' + (h - 15) + '" text-anchor="middle" class="axis-label" style="font-weight:600">' + scopes[i].label + '</text>';
+    }
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/* Variance Waterfall Chart */
+function renderWaterfallChart(c) {
+    var container = document.getElementById("waterfallChartContainer");
+    var factors = c.waterfallFactors;
+    var w = 500, barH = 28, gap = 8, pad = { top: 10, right: 70, bottom: 20, left: 180 };
+    var chartH = pad.top + factors.length * (barH + gap) + pad.bottom;
+    var barAreaW = w - pad.left - pad.right;
+    var maxAbs = 0;
+    for (var i = 0; i < factors.length; i++) if (Math.abs(factors[i].value) > maxAbs) maxAbs = Math.abs(factors[i].value);
+    if (maxAbs === 0) maxAbs = 1;
+    var zeroX = pad.left + barAreaW / 2;
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + chartH + '" xmlns="http://www.w3.org/2000/svg">';
+    svg += '<line x1="' + zeroX + '" y1="' + pad.top + '" x2="' + zeroX + '" y2="' + (chartH - pad.bottom) + '" stroke="#CBD5E1" stroke-width="1.5"/>';
+    for (var i = 0; i < factors.length; i++) {
+        var y = pad.top + i * (barH + gap), val = factors[i].value;
+        var bw = Math.abs(val) / maxAbs * (barAreaW / 2); if (bw < 2) bw = 2;
+        var color = val < 0 ? "#3A8A5C" : "#C0392B";
+        var bx = val < 0 ? zeroX - bw : zeroX;
+        svg += '<text x="' + (pad.left - 8) + '" y="' + (y + barH / 2) + '" text-anchor="end" dominant-baseline="central" class="axis-label">' + factors[i].label + '</text>';
+        svg += '<rect x="' + bx + '" y="' + (y + 2) + '" width="' + bw + '" height="' + (barH - 4) + '" rx="3" fill="' + color + '" opacity="0.85" style="cursor:pointer" onmouseenter="showTooltip(event,\'' + factors[i].label.replace(/'/g, "\\'") + '\',\'' + fmtSigned(val) + ' tCO2e\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+        var vx = val < 0 ? bx - 8 : bx + bw + 8, anchor = val < 0 ? "end" : "start";
+        svg += '<text x="' + vx + '" y="' + (y + barH / 2) + '" text-anchor="' + anchor + '" dominant-baseline="central" class="bar-value-label" style="fill:' + color + '">' + fmtSigned(val) + '</text>';
+    }
+    svg += '<rect x="' + (zeroX - barAreaW / 2) + '" y="' + (chartH - 12) + '" width="8" height="8" rx="2" fill="#3A8A5C"/>';
+    svg += '<text x="' + (zeroX - barAreaW / 2 + 12) + '" y="' + (chartH - 5) + '" class="axis-value">Favorable</text>';
+    svg += '<rect x="' + (zeroX + 20) + '" y="' + (chartH - 12) + '" width="8" height="8" rx="2" fill="#C0392B"/>';
+    svg += '<text x="' + (zeroX + 32) + '" y="' + (chartH - 5) + '" class="axis-value">Unfavorable</text>';
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/* Initiative Progress Table */
+function renderInitiativeTable(c) {
+    document.getElementById("initiativeTitle").innerHTML = 'Key Reduction Initiatives &mdash; ' + c.shortName + '<span class="chart-subtitle">Initiative-level progress tracking with estimated annual impact</span>';
+    var tbody = document.getElementById("initiativeTableBody"), html = "";
+    for (var i = 0; i < c.initiatives.length; i++) {
+        var init = c.initiatives[i];
+        var barColor = init.status === "completed" ? "#3A8A5C" : init.status === "on-track" ? "#5B9BD5" : init.status === "at-risk" ? "#D4952B" : "#C0392B";
+        html += '<tr><td title="' + init.note.replace(/"/g, '&quot;') + '"><strong>' + init.name + '</strong><br><span style="font-size:12px;color:#999">' + init.note + '</span></td>';
+        html += '<td><span class="scope-badge ' + (init.scope === "S1" ? "s1" : init.scope === "S2" ? "s2" : init.scope === "S3" ? "s3" : "s1") + '">' + init.scope + '</span></td>';
+        html += '<td><div class="progress-bar-container"><div class="progress-bar-fill" style="width:' + init.pctComplete + '%;background:' + barColor + '"></div></div></td>';
+        html += '<td class="align-center"><strong>' + init.pctComplete + '%</strong></td>';
+        html += '<td class="align-center"><span class="status-badge ' + statusClass(init.status) + '">' + statusLabel(init.status) + '</span></td>';
+        html += '<td class="align-right">' + fmt(init.estImpact) + '</td>';
+        html += '<td class="align-right"><strong>' + fmt(init.yr1Realized) + '</strong></td></tr>';
+    }
+    var totalEst = 0, totalReal = 0;
+    for (var i = 0; i < c.initiatives.length; i++) { totalEst += c.initiatives[i].estImpact; totalReal += c.initiatives[i].yr1Realized; }
+    html += '<tr class="bold-row"><td>Total (all initiatives)</td><td></td><td></td><td></td><td></td><td class="align-right">' + fmt(totalEst) + '</td><td class="align-right">' + fmt(totalReal) + '</td></tr>';
+    tbody.innerHTML = html;
+}
+
+/* Variance by Scope cards */
+function renderVarianceGrid(c) {
+    var grid = document.getElementById("varianceGrid");
+    var scopes = [
+        { key: "s1", label: "Scope 1 (Direct)", cls: "scope1-border", color: COLORS.scope1 },
+        { key: "s2", label: "Scope 2 (Electricity)", cls: "scope2-border", color: COLORS.scope2 },
+        { key: "s3", label: "Scope 3 (Value Chain)", cls: "scope3-border", color: COLORS.scope3 }
+    ];
+    var html = "";
+    for (var i = 0; i < scopes.length; i++) {
+        var vd = c.varianceByScope[scopes[i].key];
+        var variance = vd.actual - vd.target, varPct = (variance / vd.target) * 100;
+        var vc = variance <= 0 ? "var(--on-track)" : "var(--behind)";
+        html += '<div class="variance-card ' + scopes[i].cls + '"><h4>' + scopes[i].label + '</h4>';
+        html += '<div class="variance-value" style="color:' + vc + '">' + fmtSigned(variance) + ' tCO2e</div>';
+        html += '<div class="variance-detail">Target: ' + fmt(vd.target) + ' &middot; Actual: ' + fmt(vd.actual) + ' &middot; ' + fmtPct(varPct) + '</div>';
+        html += '<div class="root-causes"><h5>Root Causes</h5><ul>';
+        for (var j = 0; j < vd.rootCauses.length; j++) html += '<li>' + vd.rootCauses[j] + '</li>';
+        html += '</ul></div></div>';
+    }
+    grid.innerHTML = html;
+}
+
+/* Corrective Actions */
+function renderCorrectiveActions(c) {
+    var list = document.getElementById("actionList"), html = "";
+    for (var i = 0; i < c.correctiveActions.length; i++) {
+        html += '<li><span class="action-number">' + (i + 1) + '</span><span>' + c.correctiveActions[i] + '</span></li>';
+    }
+    list.innerHTML = html;
+}
+
+/* Cross-Company Comparison Chart */
+function renderComparisonChart() {
+    var container = document.getElementById("comparisonChartContainer");
+    var w = 900, barH = 36, gap = 20, pad = { top: 20, right: 100, bottom: 20, left: 220 };
+    var chartH = pad.top + COMPANIES.length * (barH + gap) + pad.bottom;
+    var barAreaW = w - pad.left - pad.right;
+    var maxPct = 0;
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var c = COMPANIES[i], bt = baselineTotal(c);
+        var aPct = ((bt - actualTotal(c)) / bt) * 100;
+        var tPct = ((bt - targetTotal(c)) / bt) * 100;
+        if (aPct > maxPct) maxPct = aPct;
+        if (tPct > maxPct) maxPct = tPct;
+    }
+    maxPct = Math.ceil(maxPct * 1.2);
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + chartH + '" xmlns="http://www.w3.org/2000/svg">';
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var c = COMPANIES[i], y = pad.top + i * (barH + gap);
+        var bt = baselineTotal(c), at = actualTotal(c), tt = targetTotal(c);
+        var aPct = ((bt - at) / bt) * 100, tPct = ((bt - tt) / bt) * 100;
+        var status = overallStatus(c);
+        var barColor = statusClass(status) === "on-track" ? "#3A8A5C" : statusClass(status) === "at-risk" ? "#D4952B" : "#C0392B";
+        svg += '<text x="' + (pad.left - 10) + '" y="' + (y + barH / 2) + '" text-anchor="end" dominant-baseline="central" class="axis-label" style="font-weight:600">' + c.shortName + '</text>';
+        var bw = (aPct / maxPct) * barAreaW;
+        svg += '<rect x="' + pad.left + '" y="' + (y + 4) + '" width="' + Math.max(bw, 2) + '" height="' + (barH - 8) + '" rx="4" fill="' + COLORS.scope1 + '" opacity="0.85" style="cursor:pointer" onmouseenter="showTooltip(event,\'' + c.shortName + ' Actual\',\'' + fmt1(aPct) + '% (' + fmt(bt - at) + ' tCO2e)\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+        var tx = pad.left + (tPct / maxPct) * barAreaW;
+        svg += '<line x1="' + tx + '" y1="' + y + '" x2="' + tx + '" y2="' + (y + barH) + '" stroke="#666" stroke-width="2" stroke-dasharray="4,3"/>';
+        svg += '<text x="' + (pad.left + bw + 8) + '" y="' + (y + barH / 2 - 2) + '" dominant-baseline="central" class="bar-value-label" style="font-size:13px">' + fmt1(aPct) + '%</text>';
+        svg += '<text x="' + (pad.left + bw + 8) + '" y="' + (y + barH / 2 + 12) + '" dominant-baseline="central" class="axis-value" style="font-size:10px">Target: ' + fmt1(tPct) + '%</text>';
+        svg += '<text x="' + (w - pad.right + 10) + '" y="' + (y + barH / 2) + '" dominant-baseline="central" style="font-size:11px;font-weight:700;fill:' + barColor + '">' + statusLabel(status).toUpperCase() + '</text>';
+    }
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/* Emissions Intensity Comparison */
+function renderIntensityChart() {
+    var container = document.getElementById("intensityChartContainer");
+    var w = 900, barH = 32, gap = 16, pad = { top: 20, right: 80, bottom: 20, left: 220 };
+    var chartH = pad.top + COMPANIES.length * (barH + gap) + pad.bottom;
+    var barAreaW = w - pad.left - pad.right;
+    var maxInt = 0, intensities = [];
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var c = COMPANIES[i], int_ = actualTotal(c) / c.revenue.current;
+        intensities.push(int_);
+        if (int_ > maxInt) maxInt = int_;
+    }
+    maxInt *= 1.15;
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + chartH + '" xmlns="http://www.w3.org/2000/svg">';
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var c = COMPANIES[i], y = pad.top + i * (barH + gap), int_ = intensities[i];
+        svg += '<text x="' + (pad.left - 10) + '" y="' + (y + barH / 2) + '" text-anchor="end" dominant-baseline="central" class="axis-label" style="font-weight:600">' + c.shortName + '</text>';
+        var bw = (int_ / maxInt) * barAreaW;
+        svg += '<rect x="' + pad.left + '" y="' + (y + 4) + '" width="' + Math.max(bw, 2) + '" height="' + (barH - 8) + '" rx="4" fill="' + COLORS.scope1 + '" opacity="0.75" style="cursor:pointer" onmouseenter="showTooltip(event,\'' + c.shortName + '\',\'' + fmt1(int_) + ' tCO2e/$M\')" onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()"/>';
+        svg += '<text x="' + (pad.left + bw + 8) + '" y="' + (y + barH / 2) + '" dominant-baseline="central" class="bar-value-label" style="font-size:13px">' + fmt1(int_) + ' tCO2e/$M</text>';
+    }
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/* Methodology toggle */
+function toggleMethodology() {
+    document.getElementById("methodologyToggle").classList.toggle("active");
+    document.getElementById("methodologyContent").classList.toggle("open");
+}
+
+/* Master update */
+function updateDashboard(index) {
+    var c = COMPANIES[index];
+    renderInfoBar(c);
+    renderKPIs(c);
+    renderTrajectoryChart(c);
+    renderScopeProgressChart(c);
+    renderWaterfallChart(c);
+    renderInitiativeTable(c);
+    renderVarianceGrid(c);
+    renderCorrectiveActions(c);
+    renderComparisonChart();
+    renderIntensityChart();
+}
+
+/* Event listeners & initialization */
+document.getElementById("companySelector").addEventListener("change", function () {
+    updateDashboard(parseInt(this.value, 10));
+});
+updateDashboard(0);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHG Emissions Inventory — FY2025</title>
+    <style>
+        /* ============================================================
+           GLOBAL STYLES
+           Clean, professional design with muted color palette.
+           System fonts for maximum compatibility.
+        ============================================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --scope1: #2D5F8A;
+            --scope2: #5B9BD5;
+            --scope3: #A8D08D;
+            --scope1-light: rgba(45, 95, 138, 0.15);
+            --scope2-light: rgba(91, 155, 213, 0.15);
+            --scope3-light: rgba(168, 208, 141, 0.15);
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+            --text-light: #666666;
+            --text-muted: #999999;
+            --border: #E0E0E0;
+            --border-light: #F0F0F0;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --radius: 8px;
+            --transition: 0.3s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================================
+           HEADER
+        ============================================================ */
+        .header {
+            background: linear-gradient(135deg, #1a3a5c 0%, #2D5F8A 100%);
+            color: #fff;
+            padding: 32px 40px;
+            position: relative;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .header-left .subtitle {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-right label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+        }
+
+        .company-select {
+            font-family: inherit;
+            font-size: 15px;
+            padding: 10px 40px 10px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            min-width: 300px;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .company-select:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .company-select:focus {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .company-select option {
+            background: #2D5F8A;
+            color: #fff;
+        }
+
+        /* ============================================================
+           MAIN LAYOUT
+        ============================================================ */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 28px 40px 60px;
+        }
+
+        /* Company info bar */
+        .company-info-bar {
+            display: flex;
+            gap: 32px;
+            padding: 16px 24px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .company-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .company-info-item strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .company-info-item .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--scope2);
+            flex-shrink: 0;
+        }
+
+        /* ============================================================
+           KPI CARDS
+        ============================================================ */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            transition: box-shadow var(--transition), transform var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-1px);
+        }
+
+        .kpi-card .kpi-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+        }
+
+        .kpi-card .kpi-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .kpi-card .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .kpi-card .kpi-unit {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .kpi-card .kpi-pct {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+           CHARTS GRID
+        ============================================================ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .chart-card h3 .chart-subtitle {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ============================================================
+           SVG CHART STYLES
+        ============================================================ */
+        .chart-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .chart-container svg {
+            width: 100%;
+            display: block;
+        }
+
+        /* Tooltip */
+        .chart-tooltip {
+            position: fixed;
+            background: rgba(30, 30, 30, 0.92);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            z-index: 1000;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .chart-tooltip.visible {
+            opacity: 1;
+        }
+
+        .chart-tooltip .tt-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 2px;
+        }
+
+        .chart-tooltip .tt-value {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* Legend */
+        .chart-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* Donut chart center text */
+        .donut-center-text {
+            font-size: 24px;
+            font-weight: 700;
+            fill: var(--text);
+        }
+
+        .donut-center-label {
+            font-size: 12px;
+            fill: var(--text-muted);
+        }
+
+        /* Bar chart axis labels */
+        .axis-label {
+            font-size: 12px;
+            fill: var(--text-light);
+        }
+
+        .axis-value {
+            font-size: 11px;
+            fill: var(--text-muted);
+        }
+
+        .bar-value-label {
+            font-size: 11px;
+            fill: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           DATA TABLE
+        ============================================================ */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 28px;
+            overflow-x: auto;
+        }
+
+        .table-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table thead th {
+            background: var(--bg);
+            padding: 10px 16px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .data-table thead th:last-child {
+            text-align: right;
+        }
+
+        .data-table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text);
+        }
+
+        .data-table tbody td:last-child {
+            text-align: right;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .data-table .scope-header {
+            background: var(--bg);
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .data-table .scope-header td {
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .data-table .subtotal td {
+            font-weight: 700;
+            border-top: 1px solid var(--border);
+            border-bottom: 2px solid var(--border);
+            background: var(--bg);
+        }
+
+        .data-table .grand-total td {
+            font-weight: 700;
+            font-size: 15px;
+            background: #f0f4f8;
+            border-top: 2px solid var(--scope1);
+            color: var(--scope1);
+        }
+
+        .scope-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scope-badge.s1 { background: var(--scope1-light); color: var(--scope1); }
+        .scope-badge.s2 { background: var(--scope2-light); color: var(--scope2); }
+        .scope-badge.s3 { background: var(--scope3-light); color: #5a8a3d; }
+
+        /* ============================================================
+           METHODOLOGY SECTION (COLLAPSIBLE)
+        ============================================================ */
+        .methodology-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .methodology-toggle {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 20px 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            transition: background var(--transition);
+        }
+
+        .methodology-toggle:hover {
+            background: var(--bg);
+        }
+
+        .methodology-toggle .toggle-icon {
+            width: 24px;
+            height: 24px;
+            transition: transform var(--transition);
+            color: var(--text-muted);
+        }
+
+        .methodology-toggle.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .methodology-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .methodology-content.open {
+            max-height: 2000px;
+        }
+
+        .methodology-inner {
+            padding: 0 24px 24px;
+        }
+
+        .methodology-inner h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 20px 0 10px;
+            color: var(--text);
+        }
+
+        .methodology-inner p,
+        .methodology-inner li {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        .methodology-inner ul {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .methodology-inner table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin: 10px 0 16px;
+        }
+
+        .methodology-inner table th {
+            background: var(--bg);
+            padding: 8px 12px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .methodology-inner table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-light);
+        }
+
+        /* ============================================================
+           FOOTER
+        ============================================================ */
+        .footer {
+            text-align: center;
+            padding: 20px 40px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+        ============================================================ */
+        @media (max-width: 1100px) {
+            .kpi-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header { padding: 20px; }
+            .main { padding: 16px; }
+            .header-content { flex-direction: column; align-items: flex-start; }
+            .header-left h1 { font-size: 22px; }
+            .company-select { min-width: 100%; }
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .company-info-bar { gap: 16px; }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-row { grid-template-columns: 1fr; }
+        }
+
+        /* Fade-in animation for data updates */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body><style>.topnav a{color:#6b6468 !important;text-decoration:none;}.topnav a:hover,.topnav a.current{color:#b87355 !important;}</style><div class="topnav" style="position:sticky;top:0;z-index:999;background:rgba(30,26,30,0.95);backdrop-filter:blur(10px);border-bottom:1px solid #2e2a2e;padding:1rem clamp(1.5rem,5vw,4rem);display:flex;gap:1.5rem;flex-wrap:wrap;font-size:0.78rem;letter-spacing:0.04em;text-transform:uppercase;font-family:sans-serif;"><a href="index.html" class="">Index</a>
+<a href="week3_carbon_inventory.html" class="current">Week 3</a>
+<a href="week2_data_quality_audit.html" class="">Week 2</a>
+<a href="week5_tracking_dashboard.html" class="">Week 5</a>
+<a href="week4_materiality_and_roadmap.html" class="">Week 4</a>
+<a href="week6_disclosure_narrative.html" class="">Week 6</a></div>
+
+<!-- ================================================================
+     TOOLTIP (shared across all charts)
+================================================================= -->
+<div class="chart-tooltip" id="tooltip"></div>
+
+<!-- ================================================================
+     HEADER
+================================================================= -->
+<header class="header">
+    <div class="header-content">
+        <div class="header-left">
+            <h1>GHG Emissions Inventory &mdash; FY2025</h1>
+            <div class="subtitle">Carbon Inventory Dashboard &middot; GHG Protocol Corporate Standard</div>
+        </div>
+        <div class="header-right">
+            <label for="companySelector">Company</label>
+            <select id="companySelector" class="company-select">
+                <option value="0">Great Lakes Casegoods Inc.</option>
+                <option value="1">Southern Provisions Distribution Co.</option>
+                <option value="2">Summit Ridge Development Group</option>
+                <option value="3">Evergreen Home &amp; Lifestyle Co.</option>
+                <option value="4">Meridian Strategy Partners</option>
+            </select>
+        </div>
+    </div>
+</header>
+
+<!-- ================================================================
+     MAIN CONTENT
+================================================================= -->
+<main class="main">
+
+    <!-- Company info bar -->
+    <div class="company-info-bar" id="companyInfoBar"></div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-row" id="kpiRow"></div>
+
+    <!-- Charts Grid: Row 1 — Donut + Scope 1 Detail -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Scope Breakdown
+                <span class="chart-subtitle">Proportion of total emissions by scope</span>
+            </h3>
+            <div class="chart-container" id="donutChartContainer"></div>
+            <div class="chart-legend" id="donutLegend">
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope1)"></div>Scope 1 (Direct)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope2)"></div>Scope 2 (Electricity)</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope3)"></div>Scope 3 (Value Chain)</div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Scope 1 Sources
+                <span class="chart-subtitle">Direct emission sources breakdown (tCO2e)</span>
+            </h3>
+            <div class="chart-container" id="scope1ChartContainer"></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Scope 3 Categories
+                <span class="chart-subtitle">Value chain emissions by GHG Protocol category (tCO2e)</span>
+            </h3>
+            <div class="chart-container" id="scope3ChartContainer"></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Emissions Intensity Comparison
+                <span class="chart-subtitle">All companies &mdash; tCO2e per $M revenue and per employee</span>
+            </h3>
+            <div class="chart-container" id="intensityChartContainer"></div>
+        </div>
+
+        <div class="chart-card full-width">
+            <h3>Cross-Company Comparison
+                <span class="chart-subtitle">All companies &mdash; stacked Scope 1, 2, 3 emissions (tCO2e)</span>
+            </h3>
+            <div class="chart-container" id="comparisonChartContainer"></div>
+            <div class="chart-legend">
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope1)"></div>Scope 1</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope2)"></div>Scope 2</div>
+                <div class="legend-item"><div class="legend-swatch" style="background:var(--scope3)"></div>Scope 3</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Data Table -->
+    <div class="table-card">
+        <h3 id="tableTitle">Detailed Emissions Inventory</h3>
+        <table class="data-table" id="detailTable">
+            <thead>
+                <tr>
+                    <th style="width:35%">Source</th>
+                    <th style="width:20%">Scope</th>
+                    <th style="width:25%">Methodology</th>
+                    <th style="width:20%">tCO2e</th>
+                </tr>
+            </thead>
+            <tbody id="detailTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Methodology Section (Collapsible) -->
+    <div class="methodology-section">
+        <button class="methodology-toggle" id="methodologyToggle" onclick="toggleMethodology()">
+            Methodology, Emission Factors &amp; Disclosure Notes
+            <svg class="toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="methodology-content" id="methodologyContent">
+            <div class="methodology-inner">
+
+                <h4>Reporting Period &amp; Organizational Boundary</h4>
+                <p>This inventory covers fiscal year 2025 (January 1 &ndash; December 31, 2025) for all five portfolio companies. The organizational boundary follows the <strong>operational control</strong> approach as defined by the GHG Protocol Corporate Standard (Revised Edition, 2004). All facilities and vehicles under operational control of each company are included.</p>
+
+                <h4>Emission Factor Sources</h4>
+                <table>
+                    <thead>
+                        <tr><th>Factor</th><th>Source</th><th>Year</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Grid electricity (US subregions)</td><td>EPA eGRID</td><td>2022</td></tr>
+                        <tr><td>Grid electricity (Ontario, Canada)</td><td>Ontario Energy Board</td><td>2023</td></tr>
+                        <tr><td>Natural gas</td><td>EPA Mandatory Reporting Rule (40 CFR 98) &mdash; 5.3 kg CO2e/therm</td><td>2024</td></tr>
+                        <tr><td>Diesel (mobile/stationary)</td><td>EPA GHG Emission Factors Hub &mdash; 10.21 kg CO2e/gallon</td><td>2024</td></tr>
+                        <tr><td>Gasoline (mobile)</td><td>EPA GHG Emission Factors Hub &mdash; 8.78 kg CO2e/gallon</td><td>2024</td></tr>
+                        <tr><td>Propane (mobile)</td><td>EPA GHG Emission Factors Hub &mdash; 5.72 kg CO2e/gallon</td><td>2024</td></tr>
+                        <tr><td>Refrigerant GWPs</td><td>IPCC Fifth Assessment Report (AR5)</td><td>2014</td></tr>
+                        <tr><td>Scope 3 Cat 1 (spend-based)</td><td>USEEIO v2.0 (US Environmentally-Extended IO model)</td><td>2024</td></tr>
+                        <tr><td>Business travel (flights, hotels)</td><td>UK DEFRA GHG Conversion Factors</td><td>2024</td></tr>
+                        <tr><td>Freight transport</td><td>EPA SmartWay</td><td>2024</td></tr>
+                        <tr><td>Waste disposal</td><td>EPA WARM Model v16</td><td>2024</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Scope 2 Methodology</h4>
+                <p>Scope 2 emissions are reported using the <strong>location-based method</strong> with EPA eGRID subregional emission factors. Market-based Scope 2 is not reported here, as none of the five companies currently hold Renewable Energy Certificates (RECs) or Power Purchase Agreements (PPAs) that would materially alter the market-based figure. Dual reporting per the GHG Protocol Scope 2 Guidance (2015) is recommended as these companies develop renewable energy strategies.</p>
+
+                <h4>Scope 3 Completeness Disclosure</h4>
+                <table>
+                    <thead>
+                        <tr><th>Company</th><th>Categories Quantified</th><th>Categories Not Yet Quantified</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Great Lakes Casegoods</td><td>1, 4, 6, 7</td><td>2, 3, 5, 8&ndash;15</td></tr>
+                        <tr><td>Southern Provisions</td><td>1, 3, 4, 5, 6, 7, 9</td><td>2, 8, 10&ndash;15</td></tr>
+                        <tr><td>Summit Ridge Development</td><td>1, 2, 4, 5, 6, 7</td><td>3, 8&ndash;15</td></tr>
+                        <tr><td>Evergreen Home &amp; Lifestyle</td><td>1, 4, 5, 6, 7, 9, 11</td><td>2, 3, 8, 10, 12&ndash;15</td></tr>
+                        <tr><td>Meridian Strategy Partners</td><td>1, 3, 5, 6, 7, 8</td><td>2, 4, 9&ndash;15</td></tr>
+                    </tbody>
+                </table>
+                <p>Category 1 (Purchased Goods &amp; Services) is the dominant Scope 3 source for all five companies, ranging from 30% to 86% of quantified Scope 3 emissions. This category relies primarily on spend-based methodology (USEEIO v2.0), which carries high uncertainty. Transitioning to supplier-specific or activity-based data is recommended to improve accuracy and support Science Based Targets (SBTi) validation.</p>
+
+                <h4>Limitations &amp; Uncertainty</h4>
+                <ul>
+                    <li>Scope 3 Category 1 uses spend-based EEIO factors with estimated uncertainty of +/- 40&ndash;60%.</li>
+                    <li>Employee commuting data is extrapolated from surveys with response rates of 61&ndash;78%; non-respondent behavior is assumed to mirror respondent profiles.</li>
+                    <li>Refrigerant leakage is estimated from annual top-up records, not continuous monitoring, which may understate fugitive emissions.</li>
+                    <li>Meridian Strategy Partners classifies certain building-allocated natural gas as Scope 1 under operational control; boundary treatment is flagged for review.</li>
+                    <li>Construction site fuel data (Summit Ridge) is estimated from bulk purchase records, not metered per equipment unit.</li>
+                </ul>
+
+                <h4>GHG Protocol Conformance</h4>
+                <p>This inventory was prepared in conformance with the GHG Protocol Corporate Accounting and Reporting Standard (Revised Edition, 2004) and the Corporate Value Chain (Scope 3) Accounting and Reporting Standard (2011). The inventory is not third-party assured. Independent assurance to ISO 14064-3 or AA1000AS is recommended before external publication or regulatory submission.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div class="footer">
+    Prepared February 2026 &middot; GHG Protocol Corporate Standard &middot; Data for fiscal year ending December 31, 2025 &middot; Not third-party assured
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT — DATA + RENDERING
+================================================================= -->
+<script>
+/* ============================================================
+   COMPANY DATA
+   All emissions data extracted from client data files.
+   Units: tCO2e unless otherwise noted.
+============================================================ */
+var COMPANIES = [
+    {
+        name: "Great Lakes Casegoods Inc.",
+        shortName: "Great Lakes Casegoods",
+        industry: "Manufacturing (Furniture & Packaging)",
+        location: "Grand Rapids, MI",
+        revenue: 340,       // $M
+        employees: 1200,
+        scope1: 4626,
+        scope2: 5663,
+        scope3: 26320,
+        scope1Sources: [
+            { label: "Natural Gas", value: 2772 },
+            { label: "Fleet Vehicles", value: 1797 },
+            { label: "Refrigerants", value: 57 }
+        ],
+        scope3Categories: [
+            { cat: "Cat 1", label: "Purchased Goods & Services", value: 18400, method: "Spend-based (USEEIO v2.0)" },
+            { cat: "Cat 4", label: "Upstream Transportation", value: 3200, method: "Distance-based (EPA SmartWay)" },
+            { cat: "Cat 6", label: "Business Travel", value: 620, method: "Distance-based (DEFRA 2024)" },
+            { cat: "Cat 7", label: "Employee Commuting", value: 4100, method: "Survey-based (68% response)" }
+        ],
+        gridFactor: "MROW 0.440 tCO2e/MWh",
+        scope3Note: "Categories 2, 3, 5, 8-15 not yet quantified. Full Scope 3 inventory planned for 2026."
+    },
+    {
+        name: "Southern Provisions Distribution Co.",
+        shortName: "Southern Provisions",
+        industry: "Food & Beverage (Distribution)",
+        location: "Atlanta, GA",
+        revenue: 1200,
+        employees: 850,
+        scope1: 22692,
+        scope2: 11506,
+        scope3: 164780,
+        scope1Sources: [
+            { label: "Natural Gas", value: 620 },
+            { label: "Fleet Vehicles", value: 20642 },
+            { label: "Refrigerants", value: 1430 }
+        ],
+        scope3Categories: [
+            { cat: "Cat 1", label: "Purchased Goods & Services", value: 142000, method: "Hybrid: spend-based (EEIO) + activity-based" },
+            { cat: "Cat 3", label: "Fuel & Energy Related", value: 6800, method: "EPA well-to-tank factors" },
+            { cat: "Cat 4", label: "Upstream Transportation", value: 8400, method: "Distance-based (EPA SmartWay)" },
+            { cat: "Cat 5", label: "Waste in Operations", value: 1200, method: "EPA WARM factors" },
+            { cat: "Cat 6", label: "Business Travel", value: 480, method: "Distance-based (DEFRA 2024)" },
+            { cat: "Cat 7", label: "Employee Commuting", value: 3800, method: "Survey-based (72% response)" },
+            { cat: "Cat 9", label: "Downstream Transportation", value: 2100, method: "Distance-based (customer addresses)" }
+        ],
+        gridFactor: "Multiple: SRSO 0.390, SRCE 0.420, SRVC 0.310",
+        scope3Note: "Cat 1 is 86% of Scope 3 — typical for food distribution. Spend-based methodology carries high uncertainty."
+    },
+    {
+        name: "Summit Ridge Development Group",
+        shortName: "Summit Ridge",
+        industry: "Construction / Real Estate",
+        location: "Denver, CO",
+        revenue: 420,
+        employees: 1500,
+        scope1: 5751,
+        scope2: 1112,
+        scope3: 82020,
+        scope1Sources: [
+            { label: "Natural Gas", value: 236 },
+            { label: "Site Fuel", value: 3809 },
+            { label: "Fleet Vehicles", value: 1695 },
+            { label: "Refrigerants", value: 11 }
+        ],
+        scope3Categories: [
+            { cat: "Cat 1", label: "Purchased Goods & Services", value: 62000, method: "Hybrid: EPD-based (~40%) + spend-based (EEIO)" },
+            { cat: "Cat 2", label: "Capital Goods", value: 4800, method: "Spend-based (EEIO)" },
+            { cat: "Cat 4", label: "Upstream Transportation", value: 5200, method: "Distance-based (supplier data)" },
+            { cat: "Cat 5", label: "Waste in Operations", value: 3100, method: "EPA WARM factors" },
+            { cat: "Cat 6", label: "Business Travel", value: 520, method: "Distance-based (DEFRA 2024)" },
+            { cat: "Cat 7", label: "Employee Commuting", value: 6400, method: "Survey-based (61% response)" }
+        ],
+        gridFactor: "RMPA 0.580 tCO2e/MWh",
+        scope3Note: "Cat 1 dominated by embodied carbon in concrete and steel (~65% of Scope 3). EPD coverage expanding."
+    },
+    {
+        name: "Evergreen Home & Lifestyle Co.",
+        shortName: "Evergreen Home",
+        industry: "Retail / Consumer Goods",
+        location: "Portland, OR",
+        revenue: 280,
+        employees: 1100,
+        scope1: 989,
+        scope2: 1385,
+        scope3: 50760,
+        scope1Sources: [
+            { label: "Natural Gas", value: 407 },
+            { label: "Fleet Vehicles", value: 528 },
+            { label: "Refrigerants", value: 54 }
+        ],
+        scope3Categories: [
+            { cat: "Cat 1", label: "Purchased Goods & Services", value: 38500, method: "Hybrid: spend-based (EEIO) + supplier data (top 20)" },
+            { cat: "Cat 4", label: "Upstream Transportation", value: 4200, method: "Distance-based (EPA SmartWay)" },
+            { cat: "Cat 5", label: "Waste in Operations", value: 380, method: "EPA WARM factors" },
+            { cat: "Cat 6", label: "Business Travel", value: 280, method: "Distance-based (DEFRA 2024)" },
+            { cat: "Cat 7", label: "Employee Commuting", value: 3400, method: "Survey-based (74% response)" },
+            { cat: "Cat 9", label: "Downstream Transportation", value: 1800, method: "Carrier-reported (UPS, USPS)" },
+            { cat: "Cat 11", label: "Use of Sold Products", value: 2200, method: "Product-category estimates" }
+        ],
+        gridFactor: "Multiple: NWPP 0.280, CAMX 0.220, RMPA 0.580",
+        scope3Note: "Cat 1 is 76% of Scope 3. Supply chain transparency is a strategic priority — Tier 1 & 2 mapping underway."
+    },
+    {
+        name: "Meridian Strategy Partners",
+        shortName: "Meridian Strategy",
+        industry: "Professional Services (Consulting)",
+        location: "Boston, MA",
+        revenue: 185,
+        employees: 680,
+        scope1: 180,
+        scope2: 222,
+        scope3: 9267,
+        scope1Sources: [
+            { label: "Natural Gas", value: 180 }
+        ],
+        scope3Categories: [
+            { cat: "Cat 1", label: "Purchased Goods & Services", value: 2800, method: "Spend-based (USEEIO v2.0)" },
+            { cat: "Cat 3", label: "Fuel & Energy Related", value: 85, method: "EPA well-to-tank factors" },
+            { cat: "Cat 5", label: "Waste in Operations", value: 12, method: "EPA WARM factors" },
+            { cat: "Cat 6", label: "Business Travel", value: 4200, method: "Distance-based (DEFRA 2024)" },
+            { cat: "Cat 7", label: "Employee Commuting", value: 1850, method: "Survey-based (78% response)" },
+            { cat: "Cat 8", label: "Upstream Leased Assets", value: 320, method: "Building energy data / estimates" }
+        ],
+        gridFactor: "Multiple: NEWE 0.230, NYCW 0.250, Ontario 0.028, RFCM 0.440",
+        scope3Note: "Business travel is 43% of total footprint — characteristic of management consulting. Scope 1+2 is small (leased offices, clean grids)."
+    }
+];
+
+/* ============================================================
+   UTILITY FUNCTIONS
+============================================================ */
+
+/** Format number with thousands separator */
+function fmt(n) {
+    if (n === undefined || n === null) return "0";
+    return Math.round(n).toLocaleString("en-US");
+}
+
+/** Format number with one decimal */
+function fmt1(n) {
+    return n.toFixed(1).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/** Calculate total emissions */
+function total(c) {
+    return c.scope1 + c.scope2 + c.scope3;
+}
+
+/** Calculate emissions intensity per $M revenue */
+function intensityRev(c) {
+    return total(c) / c.revenue;
+}
+
+/** Calculate emissions intensity per employee */
+function intensityEmp(c) {
+    return total(c) / c.employees;
+}
+
+/** Scope colors */
+var COLORS = {
+    scope1: "#2D5F8A",
+    scope2: "#5B9BD5",
+    scope3: "#A8D08D"
+};
+
+/** Category bar colors (muted palette for Scope 1 and Scope 3 detail bars) */
+var BAR_COLORS = ["#2D5F8A", "#4A7FAF", "#5B9BD5", "#7BB8E0", "#9DD1EF", "#A8D08D", "#7FB86A"];
+
+/** Tooltip show/hide helpers */
+var tooltipEl = null;
+function showTooltip(e, label, value) {
+    if (!tooltipEl) tooltipEl = document.getElementById("tooltip");
+    tooltipEl.innerHTML = '<div class="tt-label">' + label + '</div><div class="tt-value">' + value + '</div>';
+    tooltipEl.classList.add("visible");
+    positionTooltip(e);
+}
+
+function positionTooltip(e) {
+    if (!tooltipEl) return;
+    var x = e.clientX + 14;
+    var y = e.clientY - 10;
+    // Prevent overflow off right edge
+    var w = tooltipEl.offsetWidth;
+    if (x + w > window.innerWidth - 10) x = e.clientX - w - 14;
+    tooltipEl.style.left = x + "px";
+    tooltipEl.style.top = y + "px";
+}
+
+function hideTooltip() {
+    if (!tooltipEl) tooltipEl = document.getElementById("tooltip");
+    tooltipEl.classList.remove("visible");
+}
+
+/* ============================================================
+   RENDERING FUNCTIONS
+============================================================ */
+
+/** Update company info bar */
+function renderInfoBar(c) {
+    var bar = document.getElementById("companyInfoBar");
+    bar.innerHTML =
+        '<div class="company-info-item"><div class="dot"></div><strong>' + c.name + '</strong></div>' +
+        '<div class="company-info-item">Industry: <strong>' + c.industry + '</strong></div>' +
+        '<div class="company-info-item">HQ: <strong>' + c.location + '</strong></div>' +
+        '<div class="company-info-item">Revenue: <strong>$' + fmt(c.revenue) + 'M</strong></div>' +
+        '<div class="company-info-item">Employees: <strong>' + fmt(c.employees) + '</strong></div>';
+    bar.classList.remove("animate-in");
+    void bar.offsetWidth; // force reflow
+    bar.classList.add("animate-in");
+}
+
+/** Update KPI cards */
+function renderKPIs(c) {
+    var totalE = total(c);
+    var intensity = intensityRev(c);
+    var pctS1 = ((c.scope1 / totalE) * 100).toFixed(1);
+    var pctS2 = ((c.scope2 / totalE) * 100).toFixed(1);
+    var pctS3 = ((c.scope3 / totalE) * 100).toFixed(1);
+
+    var cards = [
+        { label: "Total Emissions", value: fmt(totalE), unit: "tCO2e", accent: "#333", pct: "Scope 1 + 2 + 3 (quantified)" },
+        { label: "Scope 1 (Direct)", value: fmt(c.scope1), unit: "tCO2e", accent: COLORS.scope1, pct: pctS1 + "% of total" },
+        { label: "Scope 2 (Electricity)", value: fmt(c.scope2), unit: "tCO2e", accent: COLORS.scope2, pct: pctS2 + "% of total" },
+        { label: "Scope 3 (Value Chain)", value: fmt(c.scope3), unit: "tCO2e", accent: COLORS.scope3, pct: pctS3 + "% of total" },
+        { label: "Emissions Intensity", value: fmt1(intensity), unit: "tCO2e / $M revenue", accent: "#666", pct: fmt1(intensityEmp(c)) + " tCO2e / employee" }
+    ];
+
+    var html = "";
+    for (var i = 0; i < cards.length; i++) {
+        html += '<div class="kpi-card animate-in" style="animation-delay:' + (i * 0.05) + 's">' +
+            '<div class="kpi-accent" style="background:' + cards[i].accent + '"></div>' +
+            '<div class="kpi-label">' + cards[i].label + '</div>' +
+            '<div class="kpi-value">' + cards[i].value + '</div>' +
+            '<div class="kpi-unit">' + cards[i].unit + '</div>' +
+            '<div class="kpi-pct">' + cards[i].pct + '</div>' +
+            '</div>';
+    }
+    document.getElementById("kpiRow").innerHTML = html;
+}
+
+/* ============================================================
+   SVG CHART BUILDERS
+============================================================ */
+
+/**
+ * Donut Chart — Scope 1 / 2 / 3 proportions
+ * Renders an SVG donut with animated segments.
+ */
+function renderDonutChart(c) {
+    var container = document.getElementById("donutChartContainer");
+    var totalE = total(c);
+    var data = [
+        { label: "Scope 1", value: c.scope1, color: COLORS.scope1 },
+        { label: "Scope 2", value: c.scope2, color: COLORS.scope2 },
+        { label: "Scope 3", value: c.scope3, color: COLORS.scope3 }
+    ];
+
+    var w = 400, h = 300;
+    var cx = w / 2, cy = h / 2;
+    var outerR = 120, innerR = 72;
+
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">';
+
+    // Center text
+    svg += '<text x="' + cx + '" y="' + (cy - 6) + '" text-anchor="middle" class="donut-center-text">' + fmt(totalE) + '</text>';
+    svg += '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" class="donut-center-label">tCO2e total</text>';
+
+    // Draw arcs
+    var startAngle = -Math.PI / 2; // start at top
+    for (var i = 0; i < data.length; i++) {
+        var pct = data[i].value / totalE;
+        var angle = pct * 2 * Math.PI;
+        var endAngle = startAngle + angle;
+        var largeArc = angle > Math.PI ? 1 : 0;
+
+        // Outer arc
+        var x1o = cx + outerR * Math.cos(startAngle);
+        var y1o = cy + outerR * Math.sin(startAngle);
+        var x2o = cx + outerR * Math.cos(endAngle);
+        var y2o = cy + outerR * Math.sin(endAngle);
+
+        // Inner arc (reverse)
+        var x1i = cx + innerR * Math.cos(endAngle);
+        var y1i = cy + innerR * Math.sin(endAngle);
+        var x2i = cx + innerR * Math.cos(startAngle);
+        var y2i = cy + innerR * Math.sin(startAngle);
+
+        var path = "M " + x1o + " " + y1o +
+                   " A " + outerR + " " + outerR + " 0 " + largeArc + " 1 " + x2o + " " + y2o +
+                   " L " + x1i + " " + y1i +
+                   " A " + innerR + " " + innerR + " 0 " + largeArc + " 0 " + x2i + " " + y2i +
+                   " Z";
+
+        var pctStr = (pct * 100).toFixed(1) + "%";
+        svg += '<path d="' + path + '" fill="' + data[i].color + '" stroke="#fff" stroke-width="2" ' +
+               'style="cursor:pointer;transition:opacity 0.2s" ' +
+               'onmouseenter="showTooltip(event,\'' + data[i].label + ' (' + pctStr + ')\',\'' + fmt(data[i].value) + ' tCO2e\')" ' +
+               'onmousemove="positionTooltip(event)" ' +
+               'onmouseleave="hideTooltip()" />';
+
+        // Label on arc midpoint (outside)
+        var midAngle = startAngle + angle / 2;
+        var labelR = outerR + 24;
+        var lx = cx + labelR * Math.cos(midAngle);
+        var ly = cy + labelR * Math.sin(midAngle);
+
+        if (pct > 0.03) {
+            svg += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" dominant-baseline="central" ' +
+                   'style="font-size:12px;font-weight:600;fill:' + data[i].color + '">' + pctStr + '</text>';
+        }
+
+        startAngle = endAngle;
+    }
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/**
+ * Horizontal Bar Chart
+ * Used for Scope 1 detail and Scope 3 categories.
+ */
+function renderHorizontalBars(containerId, items, maxLabelWidth) {
+    var container = document.getElementById(containerId);
+    if (!items || items.length === 0) {
+        container.innerHTML = '<p style="color:#999;font-size:14px;padding:20px 0;text-align:center;">No data for this scope.</p>';
+        return;
+    }
+
+    maxLabelWidth = maxLabelWidth || 180;
+    var barH = 30;
+    var gap = 10;
+    var topPad = 10;
+    var bottomPad = 20;
+    var rightPad = 80;
+    var chartH = topPad + items.length * (barH + gap) + bottomPad;
+    var w = 600;
+    var barAreaX = maxLabelWidth + 10;
+    var barAreaW = w - barAreaX - rightPad;
+
+    var maxVal = 0;
+    for (var i = 0; i < items.length; i++) {
+        if (items[i].value > maxVal) maxVal = items[i].value;
+    }
+    if (maxVal === 0) maxVal = 1;
+
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + chartH + '" xmlns="http://www.w3.org/2000/svg">';
+
+    for (var i = 0; i < items.length; i++) {
+        var y = topPad + i * (barH + gap);
+        var barW = (items[i].value / maxVal) * barAreaW;
+        if (barW < 2) barW = 2;
+        var color = BAR_COLORS[i % BAR_COLORS.length];
+        var displayLabel = items[i].cat ? (items[i].cat + ": " + items[i].label) : items[i].label;
+        // Truncate label if too long
+        if (displayLabel.length > 28) displayLabel = displayLabel.substring(0, 26) + "...";
+
+        // Label
+        svg += '<text x="' + (maxLabelWidth) + '" y="' + (y + barH / 2) + '" text-anchor="end" dominant-baseline="central" class="axis-label">' + displayLabel + '</text>';
+
+        // Bar
+        svg += '<rect x="' + barAreaX + '" y="' + (y + 2) + '" width="' + barW + '" height="' + (barH - 4) + '" rx="4" fill="' + color + '" ' +
+               'style="cursor:pointer;transition:opacity 0.2s" ' +
+               'onmouseenter="showTooltip(event,\'' + items[i].label.replace(/'/g, "\\'") + '\',\'' + fmt(items[i].value) + ' tCO2e\')" ' +
+               'onmousemove="positionTooltip(event)" ' +
+               'onmouseleave="hideTooltip()" />';
+
+        // Value label
+        svg += '<text x="' + (barAreaX + barW + 8) + '" y="' + (y + barH / 2) + '" dominant-baseline="central" class="bar-value-label">' + fmt(items[i].value) + '</text>';
+    }
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/**
+ * Cross-Company Stacked Bar Chart
+ * Shows all 5 companies side-by-side with Scope 1, 2, 3 stacked.
+ */
+function renderComparisonChart() {
+    var container = document.getElementById("comparisonChartContainer");
+    var w = 900, leftPad = 200, rightPad = 80, topPad = 20, bottomPad = 10;
+    var barH = 36;
+    var gap = 16;
+    var chartH = topPad + COMPANIES.length * (barH + gap) + bottomPad;
+    var barAreaW = w - leftPad - rightPad;
+
+    // Find max total
+    var maxTotal = 0;
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var t = total(COMPANIES[i]);
+        if (t > maxTotal) maxTotal = t;
+    }
+
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + chartH + '" xmlns="http://www.w3.org/2000/svg">';
+
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var c = COMPANIES[i];
+        var y = topPad + i * (barH + gap);
+        var t = total(c);
+
+        // Company label
+        svg += '<text x="' + (leftPad - 10) + '" y="' + (y + barH / 2) + '" text-anchor="end" dominant-baseline="central" class="axis-label" style="font-weight:600">' + c.shortName + '</text>';
+
+        // Scope 1 bar
+        var w1 = (c.scope1 / maxTotal) * barAreaW;
+        svg += '<rect x="' + leftPad + '" y="' + (y + 2) + '" width="' + Math.max(w1, 1) + '" height="' + (barH - 4) + '" rx="0" fill="' + COLORS.scope1 + '" ' +
+               'style="cursor:pointer" ' +
+               'onmouseenter="showTooltip(event,\'' + c.shortName + ' — Scope 1\',\'' + fmt(c.scope1) + ' tCO2e\')" ' +
+               'onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()" />';
+
+        // Scope 2 bar
+        var w2 = (c.scope2 / maxTotal) * barAreaW;
+        svg += '<rect x="' + (leftPad + w1) + '" y="' + (y + 2) + '" width="' + Math.max(w2, 1) + '" height="' + (barH - 4) + '" fill="' + COLORS.scope2 + '" ' +
+               'style="cursor:pointer" ' +
+               'onmouseenter="showTooltip(event,\'' + c.shortName + ' — Scope 2\',\'' + fmt(c.scope2) + ' tCO2e\')" ' +
+               'onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()" />';
+
+        // Scope 3 bar
+        var w3 = (c.scope3 / maxTotal) * barAreaW;
+        var lastX = leftPad + w1 + w2;
+        svg += '<rect x="' + lastX + '" y="' + (y + 2) + '" width="' + Math.max(w3, 1) + '" height="' + (barH - 4) + '" rx="0" fill="' + COLORS.scope3 + '" ' +
+               'style="cursor:pointer" ' +
+               'onmouseenter="showTooltip(event,\'' + c.shortName + ' — Scope 3\',\'' + fmt(c.scope3) + ' tCO2e\')" ' +
+               'onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()" />';
+
+        // Round right end
+        var totalW = w1 + w2 + w3;
+
+        // Total label
+        svg += '<text x="' + (leftPad + totalW + 10) + '" y="' + (y + barH / 2) + '" dominant-baseline="central" class="bar-value-label">' + fmt(t) + '</text>';
+    }
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/**
+ * Emissions Intensity Comparison — dual metric bar chart
+ * Shows tCO2e per $M revenue and per employee for all companies.
+ */
+function renderIntensityChart() {
+    var container = document.getElementById("intensityChartContainer");
+    var w = 600, leftPad = 180, rightPad = 80, topPad = 30, bottomPad = 10;
+    var barH = 14;
+    var groupGap = 20;
+    var groupH = barH * 2 + 6 + groupGap;
+    var chartH = topPad + COMPANIES.length * groupH + bottomPad;
+
+    // Find maxes
+    var maxRev = 0, maxEmp = 0;
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var ir = intensityRev(COMPANIES[i]);
+        var ie = intensityEmp(COMPANIES[i]);
+        if (ir > maxRev) maxRev = ir;
+        if (ie > maxEmp) maxEmp = ie;
+    }
+
+    var barAreaW = w - leftPad - rightPad;
+    var color1 = "#2D5F8A";
+    var color2 = "#E8A838";
+
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + chartH + '" xmlns="http://www.w3.org/2000/svg">';
+
+    // Legend at top
+    svg += '<rect x="' + leftPad + '" y="5" width="12" height="12" rx="2" fill="' + color1 + '" />';
+    svg += '<text x="' + (leftPad + 17) + '" y="14" class="axis-label" style="font-size:11px">tCO2e / $M Revenue</text>';
+    svg += '<rect x="' + (leftPad + 160) + '" y="5" width="12" height="12" rx="2" fill="' + color2 + '" />';
+    svg += '<text x="' + (leftPad + 177) + '" y="14" class="axis-label" style="font-size:11px">tCO2e / Employee</text>';
+
+    for (var i = 0; i < COMPANIES.length; i++) {
+        var c = COMPANIES[i];
+        var y = topPad + i * groupH;
+        var ir = intensityRev(c);
+        var ie = intensityEmp(c);
+
+        // Label
+        svg += '<text x="' + (leftPad - 10) + '" y="' + (y + barH + 3) + '" text-anchor="end" dominant-baseline="central" class="axis-label" style="font-weight:600">' + c.shortName + '</text>';
+
+        // Revenue intensity bar
+        var w1 = (ir / maxRev) * barAreaW;
+        svg += '<rect x="' + leftPad + '" y="' + y + '" width="' + Math.max(w1, 2) + '" height="' + barH + '" rx="3" fill="' + color1 + '" ' +
+               'style="cursor:pointer" ' +
+               'onmouseenter="showTooltip(event,\'' + c.shortName + ' — Revenue Intensity\',\'' + fmt1(ir) + ' tCO2e/$M\')" ' +
+               'onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()" />';
+        svg += '<text x="' + (leftPad + w1 + 8) + '" y="' + (y + barH / 2) + '" dominant-baseline="central" class="bar-value-label">' + fmt1(ir) + '</text>';
+
+        // Employee intensity bar
+        var w2 = (ie / maxEmp) * barAreaW;
+        svg += '<rect x="' + leftPad + '" y="' + (y + barH + 6) + '" width="' + Math.max(w2, 2) + '" height="' + barH + '" rx="3" fill="' + color2 + '" ' +
+               'style="cursor:pointer" ' +
+               'onmouseenter="showTooltip(event,\'' + c.shortName + ' — Employee Intensity\',\'' + fmt1(ie) + ' tCO2e/emp\')" ' +
+               'onmousemove="positionTooltip(event)" onmouseleave="hideTooltip()" />';
+        svg += '<text x="' + (leftPad + w2 + 8) + '" y="' + (y + barH + 6 + barH / 2) + '" dominant-baseline="central" class="bar-value-label">' + fmt1(ie) + '</text>';
+    }
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+}
+
+/**
+ * Detailed Emissions Table
+ */
+function renderTable(c) {
+    document.getElementById("tableTitle").textContent = "Detailed Emissions Inventory — " + c.name;
+    var tbody = document.getElementById("detailTableBody");
+    var html = "";
+
+    // Scope 1
+    html += '<tr class="scope-header"><td colspan="4"><span class="scope-badge s1">Scope 1</span> Direct Emissions</td></tr>';
+    for (var i = 0; i < c.scope1Sources.length; i++) {
+        html += '<tr><td>' + c.scope1Sources[i].label + '</td><td>Scope 1</td><td>Activity-based</td><td>' + fmt(c.scope1Sources[i].value) + '</td></tr>';
+    }
+    html += '<tr class="subtotal"><td>Scope 1 Subtotal</td><td></td><td></td><td>' + fmt(c.scope1) + '</td></tr>';
+
+    // Scope 2
+    html += '<tr class="scope-header"><td colspan="4"><span class="scope-badge s2">Scope 2</span> Indirect Emissions (Electricity)</td></tr>';
+    html += '<tr><td>Purchased Electricity (location-based)</td><td>Scope 2</td><td>' + c.gridFactor + '</td><td>' + fmt(c.scope2) + '</td></tr>';
+    html += '<tr class="subtotal"><td>Scope 2 Subtotal</td><td></td><td></td><td>' + fmt(c.scope2) + '</td></tr>';
+
+    // Scope 3
+    html += '<tr class="scope-header"><td colspan="4"><span class="scope-badge s3">Scope 3</span> Value Chain Emissions</td></tr>';
+    for (var i = 0; i < c.scope3Categories.length; i++) {
+        var cat = c.scope3Categories[i];
+        html += '<tr><td>' + cat.cat + ' — ' + cat.label + '</td><td>Scope 3</td><td>' + cat.method + '</td><td>' + fmt(cat.value) + '</td></tr>';
+    }
+    html += '<tr class="subtotal"><td>Scope 3 Subtotal (quantified)</td><td></td><td></td><td>' + fmt(c.scope3) + '</td></tr>';
+
+    // Grand total
+    html += '<tr class="grand-total"><td>Total Quantified Emissions</td><td>Scope 1 + 2 + 3</td><td></td><td>' + fmt(total(c)) + '</td></tr>';
+
+    tbody.innerHTML = html;
+}
+
+/* ============================================================
+   METHODOLOGY TOGGLE
+============================================================ */
+function toggleMethodology() {
+    var btn = document.getElementById("methodologyToggle");
+    var content = document.getElementById("methodologyContent");
+    btn.classList.toggle("active");
+    content.classList.toggle("open");
+}
+
+/* ============================================================
+   MASTER UPDATE — called on load and on company change
+============================================================ */
+function updateDashboard(index) {
+    var c = COMPANIES[index];
+    renderInfoBar(c);
+    renderKPIs(c);
+    renderDonutChart(c);
+    renderHorizontalBars("scope1ChartContainer", c.scope1Sources, 140);
+    renderHorizontalBars("scope3ChartContainer", c.scope3Categories, 200);
+    renderComparisonChart();
+    renderIntensityChart();
+    renderTable(c);
+}
+
+/* ============================================================
+   EVENT LISTENERS & INITIALIZATION
+============================================================ */
+document.getElementById("companySelector").addEventListener("change", function () {
+    updateDashboard(parseInt(this.value, 10));
+});
+
+// Initial render
+updateDashboard(0);
+</script>
+
+</body>
+</html>

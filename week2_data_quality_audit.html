@@ -1,0 +1,1978 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 — Data Quality Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1e1a1e; --bg-light: #252025; --border: #2e2a2e;
+  --text: #f2ece8; --text-mid: #a09898; --text-dim: #6b6468; --accent: #b87355;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-mid);
+  font-family: 'Jost', -apple-system, sans-serif; font-weight: 300;
+  line-height: 1.85; font-size: clamp(15px, 1.4vw, 16.5px);
+}
+.wrapper { max-width: 860px; margin: 0 auto; padding: 4rem clamp(1.5rem, 5vw, 4rem) 6rem; }
+.topnav {
+  position: sticky; top: 0; z-index: 5; background: rgba(30,26,30,0.9);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+  padding: 1rem clamp(1.5rem, 5vw, 4rem); display: flex; gap: 1.5rem; flex-wrap: wrap;
+  font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.topnav a { color: var(--text-dim); text-decoration: none; }
+.topnav a:hover, .topnav a.current { color: var(--accent); }
+h1 { color: var(--text); font-weight: 400; font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 0.3rem; line-height: 1.3; }
+h2 { color: var(--text); font-weight: 400; font-size: 1.25rem; margin: 2.6rem 0 1rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+h2:first-of-type { border-top: none; padding-top: 0; }
+h3 { color: var(--accent); font-weight: 400; font-size: 1.02rem; margin: 1.8rem 0 0.7rem; }
+p { margin: 0.8rem 0; }
+a { color: var(--accent); }
+strong { color: var(--text); font-weight: 500; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+blockquote { margin: 1rem 0; padding: 0.8rem 1.2rem; background: var(--bg-light); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; font-size: 0.92rem; }
+table { width: 100%; border-collapse: collapse; margin: 1.3rem 0; font-size: 0.85rem; background: var(--bg-light); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: rgba(184,115,85,0.12); color: var(--accent); font-weight: 500; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.35rem 0; }
+code { background: var(--bg-light); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.88em; color: var(--text); }
+.meta { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 2rem; }
+footer { max-width: 860px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 4rem) 3rem; color: var(--text-dim); font-size: 0.78rem; }
+</style>
+</head>
+<body>
+<div class="topnav"><a href="index.html" class="">Index</a>
+<a href="week3_carbon_inventory.html" class="">Week 3</a>
+<a href="week2_data_quality_audit.html" class="current">Week 2</a>
+<a href="week5_tracking_dashboard.html" class="">Week 5</a>
+<a href="week4_materiality_and_roadmap.html" class="">Week 4</a>
+<a href="week6_disclosure_narrative.html" class="">Week 6</a></div>
+<div class="wrapper">
+<h1>Data Quality Audit Memo — Multi-Client Assessment</h1>
+<p><strong>Prepared by:</strong> Sustainability Consulting Team
+<strong>Date:</strong> February 25, 2026
+<strong>Period Under Review:</strong> FY2025 (January–December 2025; Meridian: July 2024–June 2025)
+<strong>Assessment Framework:</strong> GHG Protocol Corporate Standard; Scope 3 Standard (Chapter 7)
+<strong>Scoring Methodology:</strong> Materiality-weighted six-dimension assessment (see Section 2 and Appendices)</p>
+<hr />
+<h2>1. Executive Summary</h2>
+<p>This memo presents a data quality audit of FY2025 greenhouse gas inventory data across five clients: Great Lakes Casegoods Inc. (manufacturing), Southern Provisions Distribution Co. (food &amp; beverage distribution), Summit Ridge Development Group (construction), Evergreen Home &amp; Lifestyle Co. (retail), and Meridian Strategy Partners (professional services). Aggregate weighted data quality scores range from 2.41 (Summit Ridge) to 3.37 (Great Lakes), placing all five inventories in the "Acceptable for internal use" to "Low quality — screening purposes only" interpretation range per the scoring framework. Three cross-cutting weaknesses dominate: (1) universal reliance on spend-based EEIO methodology for Scope 3 Category 1, which constitutes 50–86% of each company's total footprint yet carries uncertainty of +/- 30–50%; (2) employee commuting data derived from single-year surveys with response rates of 61–78%, requiring significant extrapolation; and (3) refrigerant tracking gaps, particularly in leased and multi-tenant environments. No company currently meets the minimum data quality threshold (aggregate score of 4.0+) required for limited assurance under ISAE 3410, though Great Lakes and Southern Provisions are positioned to achieve assurance readiness for Scope 1 and 2 within 12 months with targeted investment.</p>
+<hr />
+<h2>2. Methodology</h2>
+<h3>2.1 Scope of the Audit</h3>
+<p>This assessment covers all quantified emission sources across Scope 1, 2, and 3 for each company as reported in their FY2025 GHG inventories. The audit reviewed activity data, emission factor selection, calculation methodology, and supporting documentation for each data category.</p>
+<h3>2.2 Six Dimensions of Data Quality</h3>
+<p>Each data category is scored across six dimensions, as defined by the GHG Protocol Corporate Standard and adapted for practical application:</p>
+<ol>
+<li><strong>Completeness</strong> — All required data points are present with no gaps across temporal, geographic, and organizational scope (e.g., all 12 months, all sites, all relevant Scope 3 categories screened).</li>
+<li><strong>Accuracy</strong> — Data correctly represents the real-world value it intends to measure, free from systematic bias or material error (e.g., meter readings match bills, emission factors match fuel type and unit).</li>
+<li><strong>Consistency</strong> — Data follows the same format, units, methodology, and boundary definitions across all sites, time periods, and reporting entities.</li>
+<li><strong>Timeliness</strong> — Data is current enough for the reporting purpose; emission factors and activity data reflect the reporting period.</li>
+<li><strong>Validity</strong> — Data conforms to expected formats, ranges, and business rules; values are plausible and within expected bounds.</li>
+<li><strong>Uniqueness</strong> — No duplicate entries or double-counting; each data point is recorded once within the inventory boundary.</li>
+</ol>
+<h3>2.3 Scoring Scale (1–5)</h3>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Label</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Very Low</td>
+<td>Largely unknown or extrapolated; &gt;50% estimated; no verification; methodology unclear</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Low</td>
+<td>Mostly estimated or modeled; significant gaps (20–50%); outdated factors; inconsistent methodology</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Acceptable</td>
+<td>Mix of primary and secondary data; some estimation (5–20%); reasonable methodology; not internally verified</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Good</td>
+<td>Primary data with minor gaps (&lt;5%); internally verified; recent factors; consistent methodology</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Audit-Ready</td>
+<td>Measured/metered primary data; third-party verified; complete coverage; full documentation trail</td>
+</tr>
+</tbody>
+</table>
+<h3>2.4 Materiality-Weighted Dimension Scoring</h3>
+<p>For each data category, the overall score is calculated as a weighted average of the six dimension scores. Weights reflect the relative impact of each dimension on GHG inventory accuracy:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Weight</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Completeness</td>
+<td>25%</td>
+<td>Missing data directly understates emissions</td>
+</tr>
+<tr>
+<td>Accuracy</td>
+<td>30%</td>
+<td>Incorrect factors or calculations directly misstate emissions</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>15%</td>
+<td>Affects year-over-year comparability</td>
+</tr>
+<tr>
+<td>Timeliness</td>
+<td>10%</td>
+<td>Outdated factors affect accuracy but are correctable</td>
+</tr>
+<tr>
+<td>Validity</td>
+<td>10%</td>
+<td>Anomalies should be caught during QA</td>
+</tr>
+<tr>
+<td>Uniqueness</td>
+<td>10%</td>
+<td>Double-counting is typically a binary check</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Overall score for a data category:</strong></p>
+<pre><code>DQ Score = (Completeness × 0.25) + (Accuracy × 0.30) + (Consistency × 0.15) + (Timeliness × 0.10) + (Validity × 0.10) + (Uniqueness × 0.10)
+</code></pre>
+<h3>2.5 Aggregate Inventory Score</h3>
+<p>The aggregate data quality score for each company weights each data category's score by its share of total quantified emissions:</p>
+<pre><code>Inventory DQ Score = Sum of (Category DQ Score × Category % of Total Emissions)
+</code></pre>
+<p>This ensures that data quality improvement efforts are directed toward categories that have the greatest impact on overall inventory confidence (GHG Protocol Scope 3 Standard, Chapter 7).</p>
+<hr />
+<h2>3. Data Quality Scorecard</h2>
+<h3>3.1 Great Lakes Casegoods Inc.</h3>
+<p><strong>Industry:</strong> Manufacturing (commercial furniture &amp; packaging) | <strong>Total Emissions:</strong> 36,609 tCO2e | <strong>Employees:</strong> 1,200 | <strong>Revenue:</strong> $340M</p>
+<table>
+<thead>
+<tr>
+<th>Data Category</th>
+<th>tCO2e</th>
+<th>% of Total</th>
+<th>Comp.</th>
+<th>Acc.</th>
+<th>Cons.</th>
+<th>Time.</th>
+<th>Valid.</th>
+<th>Uniq.</th>
+<th>Weighted Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Electricity</td>
+<td>5,663</td>
+<td>15.5%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Natural Gas</td>
+<td>2,772</td>
+<td>7.6%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4.10</td>
+</tr>
+<tr>
+<td>Fleet Fuel (Diesel/Gasoline)</td>
+<td>1,715</td>
+<td>4.7%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Forklifts (Propane)</td>
+<td>82</td>
+<td>0.2%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>—</td>
+<td>—</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Waste</td>
+<td>—</td>
+<td>—</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Refrigerants</td>
+<td>57</td>
+<td>0.2%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 1 (Purchased Goods)</td>
+<td>18,400</td>
+<td>50.3%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 4 (Upstream Transport)</td>
+<td>3,200</td>
+<td>8.7%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 6 (Business Travel)</td>
+<td>620</td>
+<td>1.7%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 7 (Employee Commuting)</td>
+<td>4,100</td>
+<td>11.2%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aggregate Weighted Inventory Score: 2.91</strong></p>
+<p><em>Interpretation: Acceptable for internal use and initial disclosures; significant improvement needed in Scope 3 data before assurance engagement. Scope 1 and 2 data quality is strong (average ~4.0).</em></p>
+<h3>3.2 Southern Provisions Distribution Co.</h3>
+<p><strong>Industry:</strong> Food &amp; beverage distribution | <strong>Total Emissions:</strong> 198,978 tCO2e | <strong>Employees:</strong> 850 | <strong>Revenue:</strong> $1.2B</p>
+<table>
+<thead>
+<tr>
+<th>Data Category</th>
+<th>tCO2e</th>
+<th>% of Total</th>
+<th>Comp.</th>
+<th>Acc.</th>
+<th>Cons.</th>
+<th>Time.</th>
+<th>Valid.</th>
+<th>Uniq.</th>
+<th>Weighted Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Electricity</td>
+<td>11,506</td>
+<td>5.8%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Natural Gas</td>
+<td>620</td>
+<td>0.3%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4.10</td>
+</tr>
+<tr>
+<td>Fleet Fuel (Trucks)</td>
+<td>20,464</td>
+<td>10.3%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Forklifts (Propane)</td>
+<td>178</td>
+<td>0.1%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>—</td>
+<td>—</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Waste</td>
+<td>—</td>
+<td>—</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.40</td>
+</tr>
+<tr>
+<td>Refrigerants (Warehouse)</td>
+<td>1,077</td>
+<td>0.5%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Refrigerants (TRUs)</td>
+<td>353</td>
+<td>0.2%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 1 (Purchased Goods)</td>
+<td>142,000</td>
+<td>71.4%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 3 (Fuel &amp; Energy)</td>
+<td>6,800</td>
+<td>3.4%</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 4 (Upstream Transport)</td>
+<td>8,400</td>
+<td>4.2%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 5 (Waste)</td>
+<td>1,200</td>
+<td>0.6%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 6 (Business Travel)</td>
+<td>480</td>
+<td>0.2%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 7 (Employee Commuting)</td>
+<td>3,800</td>
+<td>1.9%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 9 (Downstream Transport)</td>
+<td>2,100</td>
+<td>1.1%</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.40</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aggregate Weighted Inventory Score: 2.52</strong></p>
+<p><em>Interpretation: Low end of acceptable for internal use. Category 1 (71% of total) at 2.20 dominates the aggregate. Scope 1 and 2 data quality is strong (average ~3.7), though TRU refrigerant tracking is a notable gap.</em></p>
+<h3>3.3 Summit Ridge Development Group</h3>
+<p><strong>Industry:</strong> Construction / real estate development | <strong>Total Emissions:</strong> 88,883 tCO2e | <strong>Employees:</strong> 1,500 | <strong>Revenue:</strong> $420M</p>
+<table>
+<thead>
+<tr>
+<th>Data Category</th>
+<th>tCO2e</th>
+<th>% of Total</th>
+<th>Comp.</th>
+<th>Acc.</th>
+<th>Cons.</th>
+<th>Time.</th>
+<th>Valid.</th>
+<th>Uniq.</th>
+<th>Weighted Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Office Electricity</td>
+<td>478</td>
+<td>0.5%</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3.85</td>
+</tr>
+<tr>
+<td>Site Electricity (Grid)</td>
+<td>634</td>
+<td>0.7%</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>Natural Gas</td>
+<td>236</td>
+<td>0.3%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>4.10</td>
+</tr>
+<tr>
+<td>Diesel (Generators)</td>
+<td>837</td>
+<td>0.9%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Diesel (Heavy Equipment)</td>
+<td>2,502</td>
+<td>2.8%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>Gasoline (Small Equipment)</td>
+<td>127</td>
+<td>0.1%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>Propane (Winter Heating)</td>
+<td>160</td>
+<td>0.2%</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>Fleet Fuel</td>
+<td>1,695</td>
+<td>1.9%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>—</td>
+<td>—</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Waste (C&amp;D)</td>
+<td>—</td>
+<td>—</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>Refrigerants</td>
+<td>11</td>
+<td>&lt;0.1%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 1 (Materials)</td>
+<td>62,000</td>
+<td>69.8%</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.40</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 2 (Capital Goods)</td>
+<td>4,800</td>
+<td>5.4%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 4 (Upstream Transport)</td>
+<td>5,200</td>
+<td>5.9%</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 5 (C&amp;D Waste)</td>
+<td>3,100</td>
+<td>3.5%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>3.10</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 6 (Business Travel)</td>
+<td>520</td>
+<td>0.6%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 7 (Employee Commuting)</td>
+<td>6,400</td>
+<td>7.2%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aggregate Weighted Inventory Score: 2.41</strong></p>
+<p><em>Interpretation: Low quality; suitable for screening purposes and initial internal benchmarking. The combination of construction site data collection challenges (heavy equipment fuel, site electricity shared meters) and dominant Scope 3 Category 1 uncertainty drives the lowest aggregate score of the cohort. Employee commuting at 61% response rate with variable field worker distances is a further weakness.</em></p>
+<h3>3.4 Evergreen Home &amp; Lifestyle Co.</h3>
+<p><strong>Industry:</strong> Retail / home goods | <strong>Total Emissions:</strong> 53,134 tCO2e | <strong>Employees:</strong> 1,100 | <strong>Revenue:</strong> $280M</p>
+<table>
+<thead>
+<tr>
+<th>Data Category</th>
+<th>tCO2e</th>
+<th>% of Total</th>
+<th>Comp.</th>
+<th>Acc.</th>
+<th>Cons.</th>
+<th>Time.</th>
+<th>Valid.</th>
+<th>Uniq.</th>
+<th>Weighted Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Electricity</td>
+<td>1,385</td>
+<td>2.6%</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>3.75</td>
+</tr>
+<tr>
+<td>Natural Gas</td>
+<td>407</td>
+<td>0.8%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Fleet Fuel</td>
+<td>528</td>
+<td>1.0%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>—</td>
+<td>—</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Waste</td>
+<td>—</td>
+<td>—</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>Refrigerants</td>
+<td>54</td>
+<td>0.1%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 1 (Purchased Goods)</td>
+<td>38,500</td>
+<td>72.5%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 4 (Upstream Transport)</td>
+<td>4,200</td>
+<td>7.9%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 5 (Waste)</td>
+<td>380</td>
+<td>0.7%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.15</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 6 (Business Travel)</td>
+<td>280</td>
+<td>0.5%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 7 (Employee Commuting)</td>
+<td>3,400</td>
+<td>6.4%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 9 (Downstream Transport)</td>
+<td>1,800</td>
+<td>3.4%</td>
+<td>4</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3.40</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 11 (Use of Sold Products)</td>
+<td>2,200</td>
+<td>4.1%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aggregate Weighted Inventory Score: 2.46</strong></p>
+<p><em>Interpretation: Low quality, driven by Category 1 dominance at 72.5% of total. Scope 1 and 2 data is solid (~3.9 average), but Scope 3 product-level emissions are predominantly spend-based estimates. The additional Category 11 (use-of-sold-products) category — scored at 2.20 — adds further uncertainty. Evergreen's ongoing Tier 1/Tier 2 supplier mapping program is the right strategic direction.</em></p>
+<h3>3.5 Meridian Strategy Partners</h3>
+<p><strong>Industry:</strong> Professional services / management consulting | <strong>Total Emissions:</strong> 9,669 tCO2e | <strong>Employees:</strong> 680 | <strong>Revenue:</strong> $185M</p>
+<table>
+<thead>
+<tr>
+<th>Data Category</th>
+<th>tCO2e</th>
+<th>% of Total</th>
+<th>Comp.</th>
+<th>Acc.</th>
+<th>Cons.</th>
+<th>Time.</th>
+<th>Valid.</th>
+<th>Uniq.</th>
+<th>Weighted Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Electricity (Boston, Toronto)</td>
+<td>116</td>
+<td>1.2%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Electricity (NYC, Chicago)</td>
+<td>106</td>
+<td>1.1%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Natural Gas (Boston, Toronto)</td>
+<td>113</td>
+<td>1.2%</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>Natural Gas (NYC, Chicago)</td>
+<td>67</td>
+<td>0.7%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>—</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1.10</td>
+</tr>
+<tr>
+<td>Waste</td>
+<td>—</td>
+<td>—</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Refrigerants</td>
+<td>—</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 1 (Purchased G&amp;S)</td>
+<td>2,800</td>
+<td>29.0%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 3 (Fuel &amp; Energy)</td>
+<td>85</td>
+<td>0.9%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>4</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 5 (Waste)</td>
+<td>12</td>
+<td>0.1%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 6 (Business Travel)</td>
+<td>4,200</td>
+<td>43.4%</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 7 (Employee Commuting)</td>
+<td>1,850</td>
+<td>19.1%</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>3.00</td>
+</tr>
+<tr>
+<td>Scope 3 Cat 8 (Upstream Leased)</td>
+<td>320</td>
+<td>3.3%</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+<td>2.10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Aggregate Weighted Inventory Score: 3.21</strong></p>
+<p><em>Interpretation: Acceptable for internal use and initial disclosures. Meridian benefits from having its dominant emission source (business travel, 43% of total) backed by high-quality booking system data (score: 4.0). However, Scope 1 and 2 data is weaker than peers due to the leased-office model where building-level allocations replace direct metering. Refrigerant and water data are effectively absent.</em></p>
+<h3>3.6 Cross-Company Summary</h3>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Total tCO2e</th>
+<th>Aggregate DQ Score</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Great Lakes Casegoods</td>
+<td>36,609</td>
+<td><strong>2.91</strong></td>
+<td>Acceptable for internal use; improvement needed for assurance</td>
+</tr>
+<tr>
+<td>Southern Provisions</td>
+<td>198,978</td>
+<td><strong>2.52</strong></td>
+<td>Low end of acceptable; Cat 1 dominance drags score</td>
+</tr>
+<tr>
+<td>Summit Ridge</td>
+<td>88,883</td>
+<td><strong>2.41</strong></td>
+<td>Low quality; site-level data challenges + Cat 1 uncertainty</td>
+</tr>
+<tr>
+<td>Evergreen Home</td>
+<td>53,134</td>
+<td><strong>2.46</strong></td>
+<td>Low quality; product-level Scope 3 drives weakness</td>
+</tr>
+<tr>
+<td>Meridian Strategy</td>
+<td>9,669</td>
+<td><strong>3.21</strong></td>
+<td>Acceptable; strong travel data offsets leased-office gaps</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Detailed Findings by Company</h2>
+<h3>4.1 Great Lakes Casegoods Inc.</h3>
+<p><strong>Finding 1: Scope 3 Category 1 — Spend-Based EEIO with No Supplier-Specific Data</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 1 — Purchased Goods &amp; Services (18,400 tCO2e, 50.3% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (2), Completeness (2), Validity (2)</li>
+<li><strong>Issue:</strong> The entire Cat 1 figure is derived from USEEIO v2.0 spend-based factors applied to ERP procurement data. No supplier-specific emission factors, life cycle assessments, or environmental product declarations are used. EEIO factors represent industry-average emission intensities per dollar of output and carry uncertainty of +/- 30–50% (GHG Protocol Scope 3 Standard, Chapter 7, Table 7.1).</li>
+<li><strong>Impact:</strong> <strong>High</strong> — potential misstatement of +/- 5,500–9,200 tCO2e (30–50% of the 18,400 tCO2e figure). This source constitutes half the total inventory.</li>
+<li><strong>Recommendation:</strong> Initiate a phased supplier engagement program targeting the top 8 suppliers (representing $196M or 100% of tracked procurement). Request product-specific emission factors or EPDs from Midwest Panel Products, Great Plains Steel, and Appalachian Veneer Co. first, as these three suppliers alone represent $88.7M (45% of procurement). Target transition from spend-based to hybrid (activity + supplier-specific) methodology for at least 60% of Cat 1 spend within 18 months. Expected improvement: Cat 1 accuracy score from 2 to 3, reducing inventory uncertainty by approximately 15–25%.</li>
+</ul>
+<p><strong>Finding 2: Employee Commuting — 68% Survey Response Rate with Extrapolation</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 7 — Employee Commuting (4,100 tCO2e, 11.2% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (3), Accuracy (3)</li>
+<li><strong>Issue:</strong> The 2024 survey achieved a 68% response rate. Non-respondents (384 employees) are extrapolated from respondent averages, which may not be representative — non-respondents often have different commuting patterns (e.g., remote workers who do not see the survey as relevant, or long-distance commuters who avoid participation). The 32% extrapolation introduces uncertainty of approximately +/- 20–30%.</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — potential misstatement of +/- 400–600 tCO2e.</li>
+<li><strong>Recommendation:</strong> Redesign the commuting survey for higher participation. Distribute at mandatory all-hands or embed in annual HR compliance process to target 85%+ response rate. Segment survey by employee type (production, warehouse, corporate, sales/field) to capture different commuting patterns. Deploy by Q3 2026. Expected improvement: commuting DQ score from 3.05 to 3.70 within one survey cycle.</li>
+</ul>
+<p><strong>Finding 3: Refrigerant Tracking — No Continuous Leak Detection</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — Refrigerants (57 tCO2e, 0.2% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (3), Accuracy (3)</li>
+<li><strong>Issue:</strong> Refrigerant data is derived from HVAC service invoices for top-up quantities. Without continuous leak detection or scheduled leak checks, slow leaks between service visits may go unrecorded. The annual top-up approach assumes all refrigerant loss occurs at service events, potentially underreporting fugitive emissions by 10–30% (IPCC Guidelines, Vol. 3, Ch. 7).</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — refrigerants represent only 0.2% of the total inventory. Even a 30% understatement equals ~17 tCO2e.</li>
+<li><strong>Recommendation:</strong> Given the low materiality (0.2% of total), this is a lower priority. As Plant 2 moves toward ISO 14001 certification (targeted Q3 2026), incorporate refrigerant management into the EMS with annual leak checks. Expected improvement: refrigerant DQ score from 3.05 to 3.70.</li>
+</ul>
+<p><strong>Finding 4: Forklift Propane — Not Tracked Per Unit</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — Forklifts / Propane (82 tCO2e, 0.2% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (3), Uniqueness (4)</li>
+<li><strong>Issue:</strong> Propane consumption is derived from bulk delivery invoices, not per-unit tracking. This prevents identification of inefficient units, validation of consumption rates, or accurate allocation between production areas. Given the use of 22 propane forklifts, per-unit variation can be significant.</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — 82 tCO2e is immaterial at the inventory level.</li>
+<li><strong>Recommendation:</strong> Implement per-unit propane tracking through the fleet management system or forklift hour-meters. Low effort, provides per-unit benchmarking data. Expected improvement: forklift DQ score from 3.15 to 4.00 within 6 months.</li>
+</ul>
+<h3>4.2 Southern Provisions Distribution Co.</h3>
+<p><strong>Finding 1: Scope 3 Category 1 — EEIO for Food Products (Dominant Source)</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 1 — Purchased Goods &amp; Services (142,000 tCO2e, 71.4% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (2), Completeness (2), Validity (2)</li>
+<li><strong>Issue:</strong> The overwhelming majority of Cat 1 uses spend-based EEIO factors for food products. Food distribution introduces sector-specific complexity: EEIO factors for protein, dairy, and produce vary by an order of magnitude, and product-category aggregation in spend data (e.g., "protein" encompassing beef at ~60 kg CO2e/kg and poultry at ~6 kg CO2e/kg) introduces systematic bias. The hybrid approach (activity-based for packaging) covers only a small fraction of total Cat 1 spend.</li>
+<li><strong>Impact:</strong> <strong>High</strong> — potential misstatement of +/- 42,600–71,000 tCO2e (30–50% of the 142,000 figure). This single category dominates the company's entire carbon footprint.</li>
+<li><strong>Recommendation:</strong> Prioritize supplier engagement with the top 5 suppliers by spend (Tyson/JBS/Cargill, regional produce growers, Southeast Dairy Cooperative, national frozen brands, Sysco/US Foods), representing approximately $820M (82% of total procurement). Request supplier-level emission intensity data or transition to a hybrid methodology using weight-based emission factors for protein, dairy, and produce categories (referencing Poore &amp; Nemecek, 2018, <em>Science</em> for product-category averages). Target: replace EEIO for the top 50% of Cat 1 spend within 18 months. Expected improvement: Cat 1 accuracy score from 2 to 3, reducing inventory uncertainty by 20–30%.</li>
+</ul>
+<p><strong>Finding 2: TRU Refrigerant Tracking — Fleet-Wide Estimate, Not Per-Unit</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — TRU Refrigerants / R-452A (353 tCO2e, 0.2% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2), Uniqueness (3)</li>
+<li><strong>Issue:</strong> The 245 transport refrigeration units use R-452A refrigerant, but top-up data comes from fleet-wide purchase records rather than per-unit service logs. Leak rates are assumed at industry average rather than measured. Given the high GWP (2,141) and the large number of units, even small per-unit tracking errors compound significantly. Actual leak rates for TRUs vary widely (5–25% annual leak rate per the California Air Resources Board).</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — at a 25% annual leak rate, total TRU refrigerant emissions could be 353 tCO2e; at a 15% rate, approximately 212 tCO2e. The difference of ~140 tCO2e represents meaningful Scope 1 uncertainty.</li>
+<li><strong>Recommendation:</strong> Integrate per-unit refrigerant tracking into the fleet management system (Geotab). Record top-up quantities at each scheduled maintenance and emergency service call by unit. Pair with the natural refrigerant conversion program (R-448A pilot at DC3). Target: per-unit tracking for 100% of TRUs within 12 months. Expected improvement: TRU refrigerant DQ score from 2.20 to 3.50.</li>
+</ul>
+<p><strong>Finding 3: Food Waste — Compost Hauler Weights Not Reconciled</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 5 — Waste (1,200 tCO2e, 0.6% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (3), Consistency (3)</li>
+<li><strong>Issue:</strong> Food spoilage tracking through the WMS captures quantity at the warehouse level, and compost hauler provides periodic weight data, but the two systems are not reconciled monthly. Discrepancies between WMS-recorded spoilage and hauler-weighed compost/landfill volumes may indicate untracked waste streams or data entry errors.</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — Cat 5 at 1,200 tCO2e represents 0.6% of total. Even a 20% error is ~240 tCO2e.</li>
+<li><strong>Recommendation:</strong> Establish a monthly reconciliation process between WMS spoilage data and hauler manifests. Investigate any variance exceeding 10%. Low effort; aligns with food waste reduction program tracking. Expected improvement: waste DQ score from 3.40 to 4.00 within 6 months.</li>
+</ul>
+<p><strong>Finding 4: Employee Commuting — Structural Transit Barrier</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 7 — Employee Commuting (3,800 tCO2e, 1.9% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (3), Accuracy (3)</li>
+<li><strong>Issue:</strong> 72% survey response rate with extrapolation for non-respondents. Additionally, the data notes indicate that 75% of the workforce (warehouse and driver shifts starting at 3–5 AM) cannot practically use public transit. The survey may under-represent these early-shift workers, biasing the mode-split and average distance assumptions.</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — potential misstatement of +/- 380–570 tCO2e.</li>
+<li><strong>Recommendation:</strong> Conduct a targeted commuting data collection for warehouse and driver staff, potentially through shift supervisors or payroll-integrated distance capture. Target 85%+ response rate across all employee segments. Expected improvement: commuting DQ score from 3.05 to 3.70.</li>
+</ul>
+<h3>4.3 Summit Ridge Development Group</h3>
+<p><strong>Finding 1: Heavy Equipment Diesel — Bulk Purchase, No Per-Machine Tracking</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — Diesel for Heavy Equipment (2,502 tCO2e, 2.8% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2), Uniqueness (2)</li>
+<li><strong>Issue:</strong> Diesel fuel for excavators, cranes, and loaders is purchased in bulk for each site. Consumption is not tracked per machine, and some subcontractor equipment uses company-purchased fuel, creating a boundary issue — subcontractor fuel should be classified as Scope 3 (Category 1 or 2), not Scope 1. The blending of company-owned and subcontractor equipment fuel in a single bulk purchase record makes it impossible to separate the two.</li>
+<li><strong>Impact:</strong> <strong>High</strong> — the 2,502 tCO2e may include an estimated 15–30% of subcontractor fuel (~375–750 tCO2e) that is misclassified as Scope 1 rather than Scope 3. Simultaneously, some company-owned equipment fuel purchased by subcontractors may be excluded. Net misstatement could be +/- 500–1,000 tCO2e in Scope 1 allocation.</li>
+<li><strong>Recommendation:</strong> Implement site-level fuel log sheets that require equipment ID, operator (company vs. subcontractor), and fuel quantity at each fill. Equip company-owned equipment with hour-meters and establish consumption benchmarks. Separate company-owned from subcontractor fuel within 6 months. Expected improvement: heavy equipment diesel DQ score from 2.10 to 3.30.</li>
+</ul>
+<p><strong>Finding 2: Employee Commuting — 61% Response Rate with Variable Field Worker Distances</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 7 — Employee Commuting (6,400 tCO2e, 7.2% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2), Uniqueness (3)</li>
+<li><strong>Issue:</strong> The survey achieved only 61% response rate — the lowest in the cohort. Field workers (850 employees, 57% of workforce) have highly variable commute distances because construction sites change every 6–18 months. Reported distances are averages from a single survey snapshot; actual annual distances fluctuate significantly. Extrapolation from 61% respondent data to the full workforce compounds the uncertainty.</li>
+<li><strong>Impact:</strong> <strong>High</strong> — at 7.2% of total and with uncertainty of +/- 30–40%, potential misstatement is +/- 1,920–2,560 tCO2e.</li>
+<li><strong>Recommendation:</strong> Replace the single annual survey with a quarterly distance capture for field workers, tied to active site assignments. Use GIS-based distance calculations from employee home ZIP codes (available from HR) to active site addresses. For office workers, conduct a standard annual survey targeting 85%+ response. Expected improvement: commuting DQ score from 2.20 to 3.50 within 12 months.</li>
+</ul>
+<p><strong>Finding 3: Scope 3 Category 1 — Partial EPD Coverage for Materials</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 1 — Purchased Goods &amp; Services (62,000 tCO2e, 69.8% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (2), Consistency (2)</li>
+<li><strong>Issue:</strong> Summit Ridge uses a hybrid approach — EPD-based emission factors for approximately 40% of concrete and steel spend, with EEIO factors for the remainder. This creates an internal consistency issue: EPD-based and EEIO-based results are not directly comparable (different system boundaries, allocation methods, and geographic representativeness). The 60% of concrete and steel spend without EPDs uses generic industry averages (Athena Impact Estimator, worldsteel), introducing uncertainty of +/- 20–40% for those sources.</li>
+<li><strong>Impact:</strong> <strong>High</strong> — at 69.8% of the total inventory, even a 20% error in Cat 1 represents ~12,400 tCO2e.</li>
+<li><strong>Recommendation:</strong> Accelerate the EPD collection program to achieve the 80% target for concrete and steel by 2027 (per stated goal). Extend EPD requests to mass timber suppliers (Boise Cascade, Mercer), drywall (Mountain West Drywall), and insulation (Peak Insulation). For the One Click LCA tool used on 5 of 11 projects, establish a protocol to apply project-level data to remaining projects as proxies. Expected improvement: Cat 1 accuracy score from 2 to 3 within 18 months as EPD coverage exceeds 60%.</li>
+</ul>
+<p><strong>Finding 4: Refrigerants — SLC Office Landlord-Managed, No Data</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — Refrigerants (11 tCO2e, &lt;0.1% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2)</li>
+<li><strong>Issue:</strong> The Salt Lake City office is leased space with building-managed HVAC. No refrigerant data is available from the landlord. The Denver office and equipment yard have service records, but the SLC gap creates an incomplete inventory for this category. The immateriality of the source (11 tCO2e total) mitigates the inventory impact.</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — estimated missing SLC refrigerant emissions of 2–5 tCO2e.</li>
+<li><strong>Recommendation:</strong> Request building-level refrigerant data from the SLC landlord as part of the next lease review. Add a data-sharing clause to lease agreements for all future office leases. Expected improvement: refrigerant DQ score from 2.20 to 3.00.</li>
+</ul>
+<h3>4.4 Evergreen Home &amp; Lifestyle Co.</h3>
+<p><strong>Finding 1: Scope 3 Category 1 — Product-Level Emissions Largely Spend-Based</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 1 — Purchased Goods &amp; Services (38,500 tCO2e, 72.5% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (2), Completeness (2), Validity (2)</li>
+<li><strong>Issue:</strong> The hybrid approach provides product-level data for the top 20 suppliers (~45% of spend), with the remaining 55% using EEIO factors. With approximately 60% of products imported (primarily from Asia), supply chain emission intensity varies significantly by manufacturing country, energy grid, and production technology. EEIO factors based on US input-output tables may not reflect the emission intensity of goods manufactured in China, Vietnam, or India.</li>
+<li><strong>Impact:</strong> <strong>High</strong> — potential misstatement of +/- 11,550–19,250 tCO2e (30–50% of the 38,500 figure).</li>
+<li><strong>Recommendation:</strong> Extend the supplier data collection program beyond the top 20. Target the next tier of suppliers (covering an additional 30% of spend) for product-level emission data or, at minimum, manufacturing country and energy source disclosure. For imported goods, apply country-specific EEIO factors or the EXIOBASE multi-regional input-output model (which differentiates by producing country) rather than US EEIO. Target: supplier-specific or activity-based data for 70% of Cat 1 spend within 18 months. Expected improvement: Cat 1 accuracy score from 2 to 3.</li>
+</ul>
+<p><strong>Finding 2: Refrigerants — Multi-Store Tracking Gaps and Landlord Dependencies</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — Refrigerants (54 tCO2e, 0.1% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2)</li>
+<li><strong>Issue:</strong> With 18 retail stores, refrigerant top-up tracking requires coordination across multiple locations. Service invoices are on file but "not always reconciled" per the data notes, and some stores have landlord-managed HVAC with no visibility into refrigerant usage. The R-410A total charge of 216 kg across stores (avg 12 kg/store) with an 18 kg annual top-up suggests an 8.3% average leak rate, which is within expected range but may underreport stores where landlord maintenance occurs without tenant notification.</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — 54 tCO2e is 0.1% of total. Even a 50% understatement is ~27 tCO2e.</li>
+<li><strong>Recommendation:</strong> Centralize a refrigerant tracking register for all 18 stores. For landlord-managed stores, request annual refrigerant reports as part of lease obligations. Consolidate service invoices quarterly rather than ad hoc. Expected improvement: refrigerant DQ score from 2.20 to 3.30 within 12 months.</li>
+</ul>
+<p><strong>Finding 3: Category 11 — Use of Sold Products Based on Category-Level Estimates</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 11 — Use of Sold Products (2,200 tCO2e, 4.1% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2)</li>
+<li><strong>Issue:</strong> Emissions from the use phase of sold products (lighting, small appliances) are estimated at the product category level, not product-specific. No energy modeling has been performed for individual SKUs. The methodology assumes average usage patterns without data on actual customer behavior, product lifespan, or duty cycle. Uncertainty is estimated at +/- 50%.</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — potential misstatement of +/- 1,100 tCO2e.</li>
+<li><strong>Recommendation:</strong> For the highest-energy product categories (lighting, small appliances), conduct product-specific energy use modeling using manufacturer specifications and published usage studies. Prioritize lighting first — this is likely the largest contributor to Cat 11 and energy ratings are readily available. For non-energy products (textiles, kitchenware), document the exclusion rationale. Expected improvement: Cat 11 DQ score from 2.20 to 3.00 within 12 months.</li>
+</ul>
+<p><strong>Finding 4: Waste — No Formal Waste Audits at Store Level</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 5 — Waste (380 tCO2e, 0.7% of total)</li>
+<li><strong>Dimensions affected:</strong> Completeness (3), Consistency (2)</li>
+<li><strong>Issue:</strong> Store-level waste data is estimated from bin size and pickup frequency rather than actual weights. No formal waste audits have been conducted at any location. The data notes indicate "Waste hauler summaries by location; no formal waste audits." Without weight-based data, waste composition and diversion rate calculations carry significant uncertainty.</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — 380 tCO2e is 0.7% of total. Waste methodology uncertainty is moderate (+/- 20–30%).</li>
+<li><strong>Recommendation:</strong> Conduct waste audits at a representative sample of stores (e.g., 4–5 stores across different formats and regions) to validate bin-size-based estimates. Request weight-based reporting from waste haulers. Expected improvement: waste DQ score from 2.85 to 3.50 within 6 months.</li>
+</ul>
+<h3>4.5 Meridian Strategy Partners</h3>
+<p><strong>Finding 1: Electricity and Natural Gas in Leased Offices — Allocation vs. Measurement</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 2 — Electricity NYC/Chicago (106 tCO2e, 1.1%); Scope 1 — Natural Gas NYC/Chicago (67 tCO2e, 0.7%)</li>
+<li><strong>Dimensions affected:</strong> Completeness (2), Accuracy (2), Consistency (2)</li>
+<li><strong>Issue:</strong> Two of four offices (NYC and Chicago) rely on building management allocations proportional to square footage rather than direct metering. Square-footage allocation does not account for actual usage patterns — Meridian's server rooms, extended business hours, and conference room density may result in above-average energy intensity per square foot. The data notes flag the boundary treatment between Scope 1 and Scope 3 Category 8 as requiring review: NYC and Chicago gas costs are included in the lease and may more appropriately be classified as Category 8 under operational control.</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — the allocated offices represent approximately 35% of the Scope 2 figure and 37% of the allocated Scope 1 natural gas figure. Misallocation could be +/- 20–40%, equating to +/- 20–70 tCO2e.</li>
+<li><strong>Recommendation:</strong> Request actual sub-metered electricity data from NYC and Chicago landlords. If sub-metering is not available, request building-level utility data and apply Meridian's square footage as a percentage to calculate share — this is at least more accurate than an opaque building management estimate. Resolve the Scope 1 vs. Scope 3 Cat 8 boundary classification by documenting whether operational control or financial control is the selected consolidation approach. Expected improvement: allocated office DQ scores from 2.10–2.20 to 3.00–3.50.</li>
+</ul>
+<p><strong>Finding 2: Refrigerants — Zero Visibility Across All Offices</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 1 — Refrigerants (not quantified; flagged as data gap)</li>
+<li><strong>Dimensions affected:</strong> All dimensions score 1 (data does not exist)</li>
+<li><strong>Issue:</strong> All four offices are in multi-tenant buildings with landlord-managed HVAC. No refrigerant data is available from any landlord. Refrigerant leakage from building HVAC systems serving Meridian's floors is a legitimate Scope 1 source under operational control (or Scope 3 Category 8 if the building manages the HVAC system). The complete absence of data means this source is not quantified in the inventory.</li>
+<li><strong>Impact:</strong> <strong>Low</strong> — for a professional services firm in leased office space, refrigerant emissions are typically 5–20 tCO2e for a four-office portfolio of this size. This represents &lt;0.2% of total emissions.</li>
+<li><strong>Recommendation:</strong> Request annual refrigerant reports from all four landlords. Include refrigerant data-sharing in future lease negotiations. If landlord data is unavailable, apply a conservative estimate based on building cooling capacity and industry-average leak rates (ASHRAE estimates). Expected improvement: refrigerant DQ score from 1.00 to 2.50 (estimated basis) or 3.50 (if landlord data obtained).</li>
+</ul>
+<p><strong>Finding 3: Scope 3 Category 1 — Purchased Goods &amp; Services via EEIO</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 1 — Purchased G&amp;S (2,800 tCO2e, 29.0% of total)</li>
+<li><strong>Dimensions affected:</strong> Accuracy (2), Completeness (2)</li>
+<li><strong>Issue:</strong> All Cat 1 emissions are derived from spend-based EEIO factors. For a professional services firm, Cat 1 includes IT hardware, software subscriptions, subcontracted consultants, office supplies, and catering. EEIO factors for service categories (e.g., "management consulting services," "software publishing") have higher uncertainty than those for physical goods because the emission intensity of services varies more widely across providers.</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — potential misstatement of +/- 840–1,400 tCO2e (30–50% of the 2,800 figure). At 29% of total, this is a meaningful source.</li>
+<li><strong>Recommendation:</strong> Engage the top three IT vendors (Microsoft Azure, Snowflake, Dell/Lenovo) for supplier-specific emission data. Microsoft and Snowflake already provide carbon footprint reports — integrate these into the inventory calculation. For subcontracted consultants ($6.5M spend), apply a services-sector emission intensity factor rather than a generic EEIO factor. Expected improvement: Cat 1 DQ score from 2.20 to 3.00 within 12 months.</li>
+</ul>
+<p><strong>Finding 4: Employee Commuting — Consultant Travel Classification Complexity</strong></p>
+<ul>
+<li><strong>Category affected:</strong> Scope 3 Cat 7 — Employee Commuting (1,850 tCO2e, 19.1% of total)</li>
+<li><strong>Dimensions affected:</strong> Consistency (3), Accuracy (3)</li>
+<li><strong>Issue:</strong> The consulting work model (Mon-Thu at client sites, Friday in-office) creates classification complexity. Consultant travel to client sites is classified as business travel (Cat 6); only their Friday office commute is classified as commuting (Cat 7). This is methodologically sound, but the boundary between the two categories requires clear documentation and consistent application. The survey captures only 78% of employees, and the complex hybrid schedule complicates annualization of commuting data.</li>
+<li><strong>Impact:</strong> <strong>Medium</strong> — any misclassification between Cat 6 and Cat 7 shifts emissions between categories but does not change the total. However, the 22% non-response rate and annualization assumptions could misstate Cat 7 by +/- 15–25% (~280–460 tCO2e).</li>
+<li><strong>Recommendation:</strong> Document the Cat 6 / Cat 7 boundary definition in the methodology document. Conduct the next commuting survey segmented by role (consultant, corporate staff, partner) with role-specific day-count assumptions. Target 85%+ response. Expected improvement: commuting DQ score from 3.00 to 3.50.</li>
+</ul>
+<hr />
+<h2>5. Cross-Cutting Issues</h2>
+<p>The following data quality patterns appear across multiple clients and warrant industry-wide attention.</p>
+<h3>5.1 Employee Commuting Data Quality — Universally Weak</h3>
+<p>All five companies rely on single-year surveys with response rates ranging from 61% (Summit Ridge) to 78% (Meridian). Non-respondent extrapolation introduces systematic uncertainty of +/- 20–40%. No company has implemented a recurring, automated commuting data collection process. Employee commuting represents 7–19% of total emissions across the cohort.</p>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Cat 7 tCO2e</th>
+<th>% of Total</th>
+<th>Response Rate</th>
+<th>DQ Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Great Lakes</td>
+<td>4,100</td>
+<td>11.2%</td>
+<td>68%</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Southern Provisions</td>
+<td>3,800</td>
+<td>1.9%</td>
+<td>72%</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Summit Ridge</td>
+<td>6,400</td>
+<td>7.2%</td>
+<td>61%</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Evergreen Home</td>
+<td>3,400</td>
+<td>6.4%</td>
+<td>74%</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Meridian Strategy</td>
+<td>1,850</td>
+<td>19.1%</td>
+<td>78%</td>
+<td>3.00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Root cause:</strong> Surveys are treated as one-time data collection events rather than embedded business processes. No company has integrated commuting data into HR systems or payroll.</p>
+<h3>5.2 Scope 3 Category 1 — Spend-Based EEIO Everywhere</h3>
+<p>All five companies use USEEIO v2.0 spend-based emission factors for all or most of their Scope 3 Category 1 emissions. Category 1 represents the largest single emission source for four of five companies (50–72% of total). The GHG Protocol Scope 3 Standard (Table 7.1) classifies spend-based EEIO as the lowest-quality methodology for purchased goods, with typical uncertainty of +/- 30–50%.</p>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Cat 1 tCO2e</th>
+<th>% of Total</th>
+<th>Methodology</th>
+<th>DQ Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Great Lakes</td>
+<td>18,400</td>
+<td>50.3%</td>
+<td>100% EEIO</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Southern Provisions</td>
+<td>142,000</td>
+<td>71.4%</td>
+<td>Hybrid (EEIO dominant)</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Summit Ridge</td>
+<td>62,000</td>
+<td>69.8%</td>
+<td>Hybrid (~40% EPD for concrete/steel)</td>
+<td>2.40</td>
+</tr>
+<tr>
+<td>Evergreen Home</td>
+<td>38,500</td>
+<td>72.5%</td>
+<td>Hybrid (top 20 suppliers ~45% spend)</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Meridian Strategy</td>
+<td>2,800</td>
+<td>29.0%</td>
+<td>100% EEIO</td>
+<td>2.20</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Root cause:</strong> Supplier engagement for product-specific emission data is nascent. Most companies have the procurement data infrastructure (ERP systems) to support a transition from spend-based to hybrid or activity-based methodology, but lack the supplier relationships and data exchange protocols to execute.</p>
+<h3>5.3 Refrigerant Tracking Gaps</h3>
+<p>Refrigerant tracking is the weakest Scope 1 data category across the cohort. Issues range from no data at all (Meridian — landlord-managed HVAC) to fleet-wide estimates without per-unit tracking (Southern Provisions TRUs) to partial coverage gaps in leased facilities (Summit Ridge SLC, Evergreen landlord-managed stores).</p>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Refrigerant tCO2e</th>
+<th>% of Total</th>
+<th>Key Gap</th>
+<th>DQ Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Great Lakes</td>
+<td>57</td>
+<td>0.2%</td>
+<td>No continuous leak detection</td>
+<td>3.05</td>
+</tr>
+<tr>
+<td>Southern Provisions</td>
+<td>1,430</td>
+<td>0.7%</td>
+<td>TRU tracking fleet-wide, not per-unit</td>
+<td>2.20 (TRUs)</td>
+</tr>
+<tr>
+<td>Summit Ridge</td>
+<td>11</td>
+<td>&lt;0.1%</td>
+<td>SLC office — no landlord data</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Evergreen Home</td>
+<td>54</td>
+<td>0.1%</td>
+<td>Multi-store reconciliation gaps; landlord-managed stores</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>Meridian Strategy</td>
+<td>0 (not quantified)</td>
+<td>N/A</td>
+<td>Zero data from any landlord</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Root cause:</strong> Refrigerant data is inherently difficult to track — it requires coordination with HVAC contractors, landlords, and fleet maintenance providers. Most companies treat refrigerant tracking as a byproduct of maintenance scheduling rather than a dedicated data collection process.</p>
+<h3>5.4 Boundary Treatment in Leased Buildings</h3>
+<p>Three companies (Summit Ridge, Evergreen, Meridian) have facilities where the organizational boundary creates data quality challenges:</p>
+<ul>
+<li><strong>Meridian:</strong> All four offices are leased. Electricity in NYC and Chicago is allocated by square footage rather than metered. Natural gas for two offices is lease-included and estimated from building energy performance data. The Scope 1 vs. Scope 3 Cat 8 boundary for NYC/Chicago gas is flagged but not resolved.</li>
+<li><strong>Summit Ridge:</strong> SLC regional office is leased with no refrigerant or granular energy data from the landlord. Construction sites with shared meters introduce allocation uncertainty.</li>
+<li><strong>Evergreen:</strong> Some retail stores have landlord-managed HVAC with no visibility into refrigerant usage.</li>
+</ul>
+<p><strong>Root cause:</strong> Lease agreements typically do not include provisions for tenant access to building energy and refrigerant data. The GHG Protocol's operational control approach requires companies to report emissions from operations they control, but the data collection reality in leased multi-tenant buildings often falls short of this requirement.</p>
+<p><strong>Recommendation for all three companies:</strong> Add sustainability data-sharing clauses to future lease agreements, requiring landlords to provide: (a) sub-metered energy data by floor/tenant; (b) annual refrigerant top-up records for building HVAC; and (c) building-level energy performance data. The Green Lease Leaders program (IMT/DOE) provides template lease language for this purpose.</p>
+<hr />
+<h2>6. Recommendations</h2>
+<p>Recommendations are prioritized using an impact-by-effort matrix. Impact is assessed by the expected improvement in aggregate inventory data quality score and reduction in total inventory uncertainty. Effort is assessed by cost, time, and organizational change required.</p>
+<h3>6.1 Quick Wins (0–3 Months)</h3>
+<ol>
+<li>
+<p><strong>Standardize the annual commuting survey across all five companies.</strong> Design a single survey instrument with role-specific questions (office, field, production, remote) and distribute through mandatory HR channels (e.g., annual compliance training, payroll system). Target: 85%+ response rate for all companies. <em>Expected improvement: commuting DQ scores increase by 0.5–1.0 points across the cohort (e.g., Summit Ridge from 2.20 to 3.20 by the next survey cycle).</em></p>
+</li>
+<li>
+<p><strong>Update emission factors to the most recent published versions.</strong> All five companies use EPA eGRID 2022 for electricity grid factors. eGRID 2023 was published in January 2025 (based on 2022 generation data). Verify that all DEFRA, EPA, and EEIO factors are the most current available and document factor vintage in the methodology. <em>Expected improvement: timeliness scores increase from 3 to 4 for affected categories, improving aggregate scores by 0.05–0.10 points.</em></p>
+</li>
+<li>
+<p><strong>Document the methodology for each company's inventory.</strong> Create or update methodology documents covering: organizational boundary definition, emission source identification, emission factor selection and vintage, estimation methods for data gaps, and the Scope 1/2/3 classification rationale. This is required for GHG Protocol conformance and is the single most important step toward assurance readiness. <em>Expected improvement: supports consistency and validity dimension improvements across all categories; prerequisite for all subsequent improvements.</em></p>
+</li>
+<li>
+<p><strong>Centralize refrigerant tracking registers.</strong> For each company, establish a single register listing all HVAC systems and TRUs, refrigerant types, charge quantities, and top-up records. For landlord-managed systems, initiate data requests. <em>Expected improvement: refrigerant DQ scores from current range (1.00–3.05) to 2.50–3.50 within 3 months.</em></p>
+</li>
+<li>
+<p><strong>Reconcile food waste data monthly (Southern Provisions).</strong> Implement a monthly reconciliation between WMS spoilage records and compost/waste hauler manifests. Flag any variance exceeding 10% for investigation. <em>Expected improvement: waste DQ score from 3.40 to 4.00 within 3 months.</em></p>
+</li>
+<li>
+<p><strong>Implement site-level fuel log sheets (Summit Ridge).</strong> Require all construction sites to log fuel dispensing events by equipment ID, operator, and volume. Separate company-owned from subcontractor equipment. <em>Expected improvement: heavy equipment diesel DQ score from 2.10 to 3.00 within 3 months.</em></p>
+</li>
+<li>
+<p><strong>Request sub-metered energy data from landlords (Meridian — NYC, Chicago).</strong> Formally request actual energy consumption data from building management at both locations. If unavailable, request building-level utility data to calculate tenant allocation. <em>Expected improvement: allocated office DQ scores from 2.10–2.20 to 3.00–3.50 within 3 months (dependent on landlord cooperation).</em></p>
+</li>
+<li>
+<p><strong>Integrate existing vendor carbon reports into the inventory (Meridian).</strong> Microsoft Azure and Snowflake already provide annual carbon footprint data. Incorporate these reports into the Scope 3 Cat 1 calculation, replacing EEIO estimates for those vendors. <em>Expected improvement: Cat 1 DQ score from 2.20 to 2.60 (incremental improvement for two vendors covering a portion of IT spend).</em></p>
+</li>
+</ol>
+<h3>6.2 Systemic Fixes (3–12 Months)</h3>
+<ol>
+<li><strong>Launch phased supplier engagement programs for Scope 3 Category 1.</strong> Each company should identify and prioritize its top suppliers by emission contribution (not just spend) and issue formal data requests for product-specific emission factors, EPDs, or life cycle assessment data. Targets by company:
+   - Great Lakes: 3 suppliers (Midwest Panel, Great Plains Steel, Appalachian Veneer — 45% of procurement) within 12 months.
+   - Southern Provisions: top 5 supplier groups (82% of procurement) for product-category emission intensities within 12 months.
+   - Summit Ridge: expand EPD coverage from 40% to 60% of concrete and steel spend within 12 months.
+   - Evergreen: extend supplier data program from top 20 to top 40 suppliers (covering ~65% of spend) within 12 months.
+   - Meridian: engage top 3 IT vendors + top subcontracting firms within 12 months.</li>
+</ol>
+<p><em>Expected improvement: Cat 1 DQ scores increase from 2.20 to 2.80–3.20 across the cohort. This is the single highest-impact systemic improvement — Cat 1 represents 29–72% of total emissions.</em></p>
+<ol start="2">
+<li>
+<p><strong>Deploy sustainability data management software.</strong> All five companies currently rely on spreadsheet-based calculations. A purpose-built platform (e.g., Watershed, Persefoni, Plan A) provides automated calculations, built-in emission factor libraries, audit trails, multi-user collaboration, and data validation rules. Prioritize companies with the highest data volume and complexity: Southern Provisions and Summit Ridge first, followed by Great Lakes. <em>Expected improvement: consistency and validity scores improve by 0.5–1.0 points across all data categories; audit trail supports assurance readiness.</em></p>
+</li>
+<li>
+<p><strong>Implement per-unit TRU refrigerant tracking (Southern Provisions).</strong> Integrate refrigerant top-up logging into the Geotab fleet management system, recording quantities by unit at every service event. Pair with the R-448A conversion program. <em>Expected improvement: TRU refrigerant DQ score from 2.20 to 3.50 within 12 months.</em></p>
+</li>
+<li>
+<p><strong>Conduct GIS-based commuting analysis for field workers (Summit Ridge).</strong> Use HR home-address ZIP codes and active site locations to calculate actual commute distances by employee by quarter. Replace the single annual survey with a data-driven, quarterly-updated model for the 850 field workers. <em>Expected improvement: commuting DQ score from 2.20 to 3.50 within 12 months.</em></p>
+</li>
+<li>
+<p><strong>Install sub-meters at shared or high-uncertainty facilities.</strong> Great Lakes Plant 1 already has sub-metering (production vs. HVAC vs. lighting) — extend to Plant 2. Southern Provisions DC1 has sub-metering; extend to DC2 and DC3. Summit Ridge should install temporary sub-meters at grid-connected construction sites with shared meters. <em>Expected improvement: site-specific electricity accuracy scores from 3 to 4 for applicable facilities; estimated cost of $2,000–$8,000 per sub-meter installation.</em></p>
+</li>
+<li>
+<p><strong>Embed sustainability data sharing in lease agreements.</strong> All companies with leased facilities should add clauses requiring landlords to provide: (a) monthly sub-metered or allocated energy data, (b) annual refrigerant reports, and (c) building-level water data. Apply at the next lease renewal. <em>Expected improvement: leased-facility data categories improve from 1.00–2.20 to 3.00–3.50 as data becomes available.</em></p>
+</li>
+<li>
+<p><strong>Establish formal data validation and QA/QC protocols.</strong> Define expected ranges for each data category (e.g., electricity kWh/sq ft, fuel consumption/vehicle, waste tonnes/employee). Flag any monthly value outside +/- 20% of expected range for investigation. Assign data owners with documented responsibilities for each emission source. <em>Expected improvement: validity scores from 2–3 to 3–4 across all categories; prevents data entry errors and anomalies.</em></p>
+</li>
+<li>
+<p><strong>Conduct product-specific energy use modeling for Cat 11 (Evergreen).</strong> For lighting and small appliance product categories, use manufacturer energy ratings and published usage studies to develop product-specific use-phase emission estimates. <em>Expected improvement: Cat 11 DQ score from 2.20 to 3.00 within 12 months.</em></p>
+</li>
+</ol>
+<h3>6.3 Long-Term Transformational (12+ Months)</h3>
+<ol>
+<li>
+<p><strong>Transition Scope 3 Category 1 from spend-based to activity-based or supplier-specific methodology.</strong> The end state for all five companies should be a Scope 3 Category 1 calculation where at least 70% of emissions by value are derived from supplier-specific emission factors, EPDs, or product-level LCA data, with EEIO factors used only for the remaining tail spend. This is a multi-year effort requiring supplier relationship development, data exchange platforms, and internal methodology evolution. <em>Expected improvement: Cat 1 DQ scores from current 2.20–2.40 to 3.50–4.00 over 24–36 months. Given that Cat 1 represents 29–72% of total emissions, this improvement would increase aggregate inventory DQ scores by 0.50–1.00 points.</em></p>
+</li>
+<li>
+<p><strong>Achieve third-party assurance readiness for Scope 1 and 2.</strong> Target limited assurance under ISAE 3410 or ISAE 3000 for Scope 1 and 2 emissions within 24 months. Requires: all Scope 1/2 data categories at DQ score 4.0+, documented methodology, audit trail for all data points, and internal peer review. Great Lakes and Southern Provisions are closest to readiness; Summit Ridge and Meridian require the most improvement in site/facility data. <em>Expected improvement: all Scope 1/2 DQ scores at 4.0+ (from current averages of 2.5–4.1); external credibility and stakeholder confidence.</em></p>
+</li>
+<li>
+<p><strong>Build automated data feeds from metering, fleet, and procurement systems.</strong> Eliminate manual data entry by establishing API integrations or automated exports from utility portals, fleet management systems (Geotab, Samsara), ERP/procurement systems (SAP, Oracle, NetSuite, Procore/Sage), and corporate travel platforms (Concur, Egencia) into the sustainability data management platform. <em>Expected improvement: completeness and accuracy scores approach 4.5–5.0 for Scope 1/2 categories; timeliness improves to near-real-time; error rates from manual entry drop to near zero.</em></p>
+</li>
+<li>
+<p><strong>Establish a cross-company data governance framework.</strong> For organizations managing sustainability data across multiple facilities, define formal data quality standards, roles (data owners, data stewards, reviewers), collection calendars, review cadences, escalation protocols, and continuous improvement cycles. Formalize as an organizational capability with executive sponsorship. <em>Expected improvement: institutionalizes data quality as a business process rather than an annual compliance exercise; sustains score improvements achieved through other initiatives.</em></p>
+</li>
+</ol>
+<hr />
+<h2>7. Appendices</h2>
+<h3>Appendix A: Scoring Scale Definitions</h3>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Label</th>
+<th>Description</th>
+<th>Typical Data Sources</th>
+<th>Typical Uncertainty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Very Low</td>
+<td>Largely unknown or extrapolated; &gt;50% estimated; no verification; methodology unclear or undocumented</td>
+<td>Expert judgment, rough estimates, no documentation</td>
+<td>+/- 50–100%+</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Low</td>
+<td>Mostly estimated or modeled data; significant gaps (20–50%); outdated factors; inconsistent methodology across sites</td>
+<td>Proxy data (floor area, headcount, revenue-based), EEIO spend-based, outdated factors</td>
+<td>+/- 30–60%</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Acceptable</td>
+<td>Mix of primary and secondary data; some estimation required (5–20% estimated); reasonable methodology but not internally verified</td>
+<td>Periodic utility bills with some gaps, activity data + published factors, documented estimation methods</td>
+<td>+/- 10–30%</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Good</td>
+<td>Primary data with minor gaps (&lt;5%); internally verified; mostly complete; recent emission factors; consistent methodology</td>
+<td>Complete utility data for all sites, fleet management systems, internally reviewed calculations</td>
+<td>+/- 5–15%</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Audit-Ready</td>
+<td>Measured/metered primary data; third-party verified; complete coverage; current emission factors; consistent methodology; full documentation trail</td>
+<td>Smart metered data, third-party verified, complete audit trail, current-year factors</td>
+<td>+/- 2–5%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: Adapted from GHG Protocol Corporate Standard and Scope 3 Standard, Chapter 7 (2011, 2013).</em></p>
+<h3>Appendix B: Dimension Weighting Rationale</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Weight</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Completeness</strong></td>
+<td>25%</td>
+<td>Missing data directly understates emissions. An inventory that is 80% complete systematically underreports by approximately 20% (GHG Protocol Corporate Standard, Chapter 4). Completeness is the first-order data quality concern for any GHG inventory — you cannot improve accuracy of data that does not exist.</td>
+</tr>
+<tr>
+<td><strong>Accuracy</strong></td>
+<td>30%</td>
+<td>Receives the highest weight because incorrect emission factors, unit conversion errors, or measurement biases directly misstate the emissions figure regardless of completeness. A complete inventory with systematically wrong factors can be more misleading than an incomplete one with correct methodology. This is the dimension most directly tied to inventory confidence and the primary focus of external assurance engagements under ISAE 3410.</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>15%</td>
+<td>Inconsistent methodology (different units, factors, boundaries across sites or years) undermines comparability and trend analysis. This is critical for target-tracking and year-over-year reduction claims but less immediately impactful on single-year inventory accuracy.</td>
+</tr>
+<tr>
+<td><strong>Timeliness</strong></td>
+<td>10%</td>
+<td>Using outdated emission factors affects accuracy but is one of the easiest issues to fix — it requires only an annual factor update process. Given the diminishing marginal risk as factors age (a 1-year-old factor is only slightly less representative than a current one), this receives a lower weight.</td>
+</tr>
+<tr>
+<td><strong>Validity</strong></td>
+<td>10%</td>
+<td>Anomalous values (outliers, negative numbers, implausible intensities) should be caught through QA/QC procedures. Validity issues tend to be point errors rather than systematic, making them important for data hygiene but typically lower-impact than completeness or accuracy at the inventory level.</td>
+</tr>
+<tr>
+<td><strong>Uniqueness</strong></td>
+<td>10%</td>
+<td>Double-counting is generally a binary check — data is either duplicated or not. For most companies, uniqueness issues are rare once organizational boundary definitions are clear. However, in complex structures (joint ventures, leased assets, parent/subsidiary), uniqueness errors can be significant, which is why this dimension retains a 10% weight.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: Weighting rationale adapted from GHG Protocol Scope 3 Standard, Chapter 7, and internal consulting methodology.</em></p>
+<h3>Appendix C: Emission Factor Sources and Versions by Company</h3>
+<table>
+<thead>
+<tr>
+<th>Factor Category</th>
+<th>Source</th>
+<th>Version/Year</th>
+<th>Used By</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grid electricity — MROW (RFC Michigan)</td>
+<td>EPA eGRID</td>
+<td>2022 (published 2024)</td>
+<td>Great Lakes</td>
+</tr>
+<tr>
+<td>Grid electricity — SRSO (SERC South, Atlanta)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Southern Provisions (DC1, office)</td>
+</tr>
+<tr>
+<td>Grid electricity — SRCE (SERC Central, Nashville)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Southern Provisions (DC2)</td>
+</tr>
+<tr>
+<td>Grid electricity — SRVC (SERC Virginia/Carolina)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Southern Provisions (DC3)</td>
+</tr>
+<tr>
+<td>Grid electricity — RMPA (Rocky Mountain)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Summit Ridge; Evergreen (CO store)</td>
+</tr>
+<tr>
+<td>Grid electricity — NWPP (Northwest)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Evergreen (OR, WA)</td>
+</tr>
+<tr>
+<td>Grid electricity — CAMX (California)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Evergreen (CA stores)</td>
+</tr>
+<tr>
+<td>Grid electricity — NEWE (New England)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Meridian (Boston)</td>
+</tr>
+<tr>
+<td>Grid electricity — NYCW (NYC)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Meridian (NYC)</td>
+</tr>
+<tr>
+<td>Grid electricity — RFCM (RFC Michigan/Illinois)</td>
+<td>EPA eGRID</td>
+<td>2022</td>
+<td>Meridian (Chicago)</td>
+</tr>
+<tr>
+<td>Grid electricity — Ontario</td>
+<td>Ontario Energy Board</td>
+<td>2023</td>
+<td>Meridian (Toronto)</td>
+</tr>
+<tr>
+<td>Natural gas</td>
+<td>EPA Mandatory Reporting Rule (40 CFR 98)</td>
+<td>Current</td>
+<td>All five companies</td>
+</tr>
+<tr>
+<td>Diesel (mobile/stationary)</td>
+<td>EPA GHG Emission Factors Hub</td>
+<td>2024</td>
+<td>Great Lakes, Southern Provisions, Summit Ridge, Evergreen</td>
+</tr>
+<tr>
+<td>Gasoline (mobile)</td>
+<td>EPA GHG Emission Factors Hub</td>
+<td>2024</td>
+<td>All companies with fleet or mobile sources</td>
+</tr>
+<tr>
+<td>Propane</td>
+<td>EPA GHG Emission Factors Hub</td>
+<td>2024</td>
+<td>Great Lakes, Southern Provisions, Summit Ridge, Evergreen</td>
+</tr>
+<tr>
+<td>R-404A GWP</td>
+<td>IPCC AR5</td>
+<td>2014</td>
+<td>Southern Provisions</td>
+</tr>
+<tr>
+<td>R-410A GWP</td>
+<td>IPCC AR5</td>
+<td>2014</td>
+<td>Great Lakes, Southern Provisions, Summit Ridge, Evergreen</td>
+</tr>
+<tr>
+<td>R-448A GWP</td>
+<td>IPCC AR5</td>
+<td>2014</td>
+<td>Southern Provisions</td>
+</tr>
+<tr>
+<td>R-452A GWP</td>
+<td>IPCC AR5</td>
+<td>2014</td>
+<td>Southern Provisions</td>
+</tr>
+<tr>
+<td>R-134a GWP</td>
+<td>IPCC AR5</td>
+<td>2014</td>
+<td>Great Lakes</td>
+</tr>
+<tr>
+<td>R-32 GWP</td>
+<td>IPCC AR5</td>
+<td>2014</td>
+<td>Great Lakes, Summit Ridge, Evergreen</td>
+</tr>
+<tr>
+<td>EEIO factors (Scope 3 Cat 1)</td>
+<td>USEEIO v2.0</td>
+<td>2022</td>
+<td>All five companies</td>
+</tr>
+<tr>
+<td>Freight factors</td>
+<td>EPA SmartWay</td>
+<td>2024</td>
+<td>Great Lakes, Southern Provisions, Summit Ridge, Evergreen</td>
+</tr>
+<tr>
+<td>Business travel (flights, hotels, ground)</td>
+<td>UK DEFRA GHG Conversion Factors</td>
+<td>2024</td>
+<td>All five companies</td>
+</tr>
+<tr>
+<td>Waste disposal</td>
+<td>EPA WARM model</td>
+<td>v16</td>
+<td>Southern Provisions, Summit Ridge, Evergreen, Meridian</td>
+</tr>
+<tr>
+<td>Concrete embodied carbon</td>
+<td>Product-specific EPDs + Athena Impact Estimator</td>
+<td>Various</td>
+<td>Summit Ridge</td>
+</tr>
+<tr>
+<td>Steel/rebar embodied carbon</td>
+<td>worldsteel LCA data + product-specific EPDs</td>
+<td>Various</td>
+<td>Summit Ridge</td>
+</tr>
+<tr>
+<td>WFH emissions</td>
+<td>IEA / DEFRA homeworking guidance</td>
+<td>2021</td>
+<td>Meridian</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note on factor currency:</strong> All companies use eGRID 2022 (the most recent available at the time of inventory preparation). eGRID factors are based on generation data from two years prior to the publication year. Companies should update to eGRID 2023 when published. GWP values reference IPCC AR5 (100-year GWP), which is the standard required by the GHG Protocol and most regulatory frameworks. IPCC AR6 values are available but not yet widely mandated for corporate reporting.</p>
+<h3>Appendix D: Emissions Intensity Benchmarks</h3>
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Total tCO2e</th>
+<th>Revenue ($M)</th>
+<th>Employees</th>
+<th>tCO2e per $M Revenue</th>
+<th>tCO2e per Employee</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Great Lakes Casegoods</td>
+<td>36,609</td>
+<td>$340</td>
+<td>1,200</td>
+<td>107.7</td>
+<td>30.5</td>
+</tr>
+<tr>
+<td>Southern Provisions</td>
+<td>198,978</td>
+<td>$1,200</td>
+<td>850</td>
+<td>165.8</td>
+<td>234.1</td>
+</tr>
+<tr>
+<td>Summit Ridge</td>
+<td>88,883</td>
+<td>$420</td>
+<td>1,500</td>
+<td>211.6</td>
+<td>59.3</td>
+</tr>
+<tr>
+<td>Evergreen Home</td>
+<td>53,134</td>
+<td>$280</td>
+<td>1,100</td>
+<td>189.8</td>
+<td>48.3</td>
+</tr>
+<tr>
+<td>Meridian Strategy</td>
+<td>9,669</td>
+<td>$185</td>
+<td>680</td>
+<td>52.3</td>
+<td>14.2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Industry context:</strong></p>
+<ul>
+<li>
+<p><strong>Great Lakes (Manufacturing):</strong> The intensity of 107.7 tCO2e/$M is within the expected range for non-energy-intensive manufacturing with a significant Scope 3 component. The EPA GHG Reporting Program indicates average manufacturing intensities of 80–200 tCO2e/$M depending on sub-sector and Scope 3 inclusion (EPA, 2024).</p>
+</li>
+<li>
+<p><strong>Southern Provisions (Food Distribution):</strong> The 165.8 tCO2e/$M intensity is dominated by embodied emissions of food products (Scope 3 Cat 1). The per-employee figure (234.1 tCO2e) is high because the business model involves distributing physical goods with significant agricultural and processing emissions upstream. CDP Food, Beverage &amp; Tobacco sector data indicates an average of 150–250 tCO2e/$M for food distributors including Scope 3 (CDP, 2024).</p>
+</li>
+<li>
+<p><strong>Summit Ridge (Construction):</strong> At 211.6 tCO2e/$M, Summit Ridge's intensity reflects the carbon-intensive nature of construction materials (concrete, steel). Industry benchmarks from the World Green Building Council indicate 150–300 tCO2e/$M for construction companies including embodied carbon (WorldGBC, 2023).</p>
+</li>
+<li>
+<p><strong>Evergreen Home (Retail):</strong> The 189.8 tCO2e/$M intensity is elevated by the embodied carbon of imported home goods. CDP General Retail sector data indicates 100–250 tCO2e/$M for retailers including Scope 3 purchased goods (CDP, 2024).</p>
+</li>
+<li>
+<p><strong>Meridian Strategy (Professional Services):</strong> The 52.3 tCO2e/$M is characteristic of professional services firms with minimal physical operations. Business travel dominates. CDP Services sector data indicates 20–80 tCO2e/$M for consulting and professional services firms (CDP, 2024).</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Great Lakes</th>
+<th>Southern Provisions</th>
+<th>Summit Ridge</th>
+<th>Evergreen Home</th>
+<th>Meridian Strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope 1 (tCO2e)</td>
+<td>4,626</td>
+<td>22,692</td>
+<td>5,751</td>
+<td>989</td>
+<td>180</td>
+</tr>
+<tr>
+<td>Scope 2 (tCO2e)</td>
+<td>5,663</td>
+<td>11,506</td>
+<td>1,112</td>
+<td>1,385</td>
+<td>222</td>
+</tr>
+<tr>
+<td>Scope 3 (tCO2e)</td>
+<td>26,320</td>
+<td>164,780</td>
+<td>82,020</td>
+<td>50,760</td>
+<td>9,267</td>
+</tr>
+<tr>
+<td>Scope 3 as % of total</td>
+<td>71.9%</td>
+<td>82.8%</td>
+<td>92.3%</td>
+<td>95.5%</td>
+<td>95.8%</td>
+</tr>
+<tr>
+<td>Scope 1+2 DQ (avg)</td>
+<td>~4.0</td>
+<td>~3.7</td>
+<td>~3.0</td>
+<td>~3.8</td>
+<td>~2.8</td>
+</tr>
+<tr>
+<td>Scope 3 DQ (avg)</td>
+<td>~2.5</td>
+<td>~2.4</td>
+<td>~2.4</td>
+<td>~2.4</td>
+<td>~3.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key insight:</strong> For all five companies, Scope 3 constitutes 72–96% of total emissions but carries the lowest data quality scores (2.2–3.1 average). This inverse relationship between emission magnitude and data quality is the defining characteristic of the cohort's data maturity. Improving Scope 3 data quality — particularly Category 1 — will have the single largest impact on aggregate inventory confidence.</p>
+<hr />
+<p><em>This memo was prepared in accordance with the GHG Protocol Corporate Standard (WRI/WBCSD, 2004), the GHG Protocol Corporate Value Chain (Scope 3) Standard (WRI/WBCSD, 2011), and data quality assessment guidance from the GHG Protocol Scope 3 Technical Guidance (WRI/WBCSD, 2013, Chapter 7). Emission factor sources are documented in Appendix C. Industry benchmarks reference CDP sector reports (2024), EPA GHG Reporting Program data (2024), and the World Green Building Council embodied carbon benchmarks (2023).</em></p>
+</div>
+<footer>Southern Provisions Distribution Co. and four other simulated clients &middot; 6-week sustainability consulting practice project &middot; not real client data</footer>
+</body>
+</html>
